@@ -1,0 +1,42 @@
+HÄCKSELN 2027 – OFFLINE-APP FÜRS IPHONE
+=======================================
+
+Die App wird EINMAL über eine kostenlose Website aufs iPhone geholt.
+Danach läuft sie vom Home-Bildschirm komplett ohne Internet.
+Deine Einträge bleiben nur auf dem iPhone gespeichert.
+
+1) Website anlegen (am Windows-PC, ca. 10 Minuten, kostenlos)
+   a. Auf https://github.com ein kostenloses Konto anlegen.
+   b. Oben rechts "+" -> "New repository".
+      Name: haeckseln   Sichtbarkeit: Public   -> "Create repository".
+   c. Auf "uploading an existing file" klicken.
+      ALLE Dateien und den Ordner "fonts" aus dieser ZIP hineinziehen
+      (vorher die ZIP entpacken). -> "Commit changes".
+   d. Im Repository: "Settings" -> links "Pages".
+      Bei "Branch" "main" und "/ (root)" wählen -> "Save".
+   e. Nach 1–2 Minuten steht dort die Adresse, z. B.
+      https://DEINNAME.github.io/haeckseln/
+
+2) Auf dem iPhone installieren
+   a. Die Adresse in SAFARI öffnen (nicht Chrome).
+   b. Unten auf Teilen (Quadrat mit Pfeil) -> "Zum Home-Bildschirm".
+   c. Die App einmal vom Home-Bildschirm aus öffnen, solange noch Internet da ist.
+      Ab dann geht sie offline.
+
+3) Wichtig
+   - Immer über das Symbol auf dem Home-Bildschirm öffnen, nicht über Safari –
+     die Daten gehören zur Home-Bildschirm-App.
+   - Ab und zu unten "Sicherung teilen" tippen und die Datei z. B. per Mail
+     an dich schicken oder in "Dateien" ablegen. Mit "Sicherung laden" holst
+     du sie zurück (z. B. auf einem neuen iPhone).
+   - "CSV für Excel teilen" erzeugt eine Tabelle mit allen Spalten
+     deiner Excel-Liste.
+
+4) Später etwas ändern
+   - Die Datei index.html ersetzen (bei GitHub hochladen) und in sw.js die
+     Zeile VERSION hochzählen (z. B. 'haeckseln-v2').
+   - Die App einmal mit Internet öffnen und dann schließen und neu öffnen –
+     dann ist die neue Fassung drauf. Deine Einträge bleiben erhalten.
+   - Einstellungen (Jahr, Tätigkeiten, Pausen-Knöpfe, Maschinen-Kürzel,
+     Heimatort) stehen in index.html ganz oben im Abschnitt
+     "Einstellungen zum Feinjustieren".

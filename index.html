@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Häckseln">
+<meta name="theme-color" content="#24401f">
+<title>Häckseln 2027</title>
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:500;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#f6f5ef,#0f150d);--card:light-dark(#fff,#1a2317);--ink:light-dark(#17200f,#eef1e6);--mut:light-dark(#5d6656,#a3ad98);--line:light-dark(#e2e1d6,#2c3727);--field:light-dark(#24401f,#1d3318);--mais:#f4c20d;--gras:light-dark(#3f8a2e,#6cbf55);--red:light-dark(#c4271b,#ff6b5e);--head:'Barlow Semi Condensed',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mais);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--field);color:#f4f1e2;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font:700 34px/1.05 var(--head);margin:0}
+#sync{font-size:13px;opacity:.8}
+.figs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin:18px 0 16px}
+.fig b{display:block;font:700 44px/1 var(--head)}
+.fig:not(:first-child) b{font-size:28px}
+.fig span{font-size:13px;opacity:.85}
+.fig:first-child b{color:var(--mais)}
+.months{display:flex;gap:6px;overflow-x:auto;padding:0 0 14px;scrollbar-width:none}
+.months button{flex:none;border:1px solid #ffffff40;background:none;color:#f4f1e2;border-radius:20px;padding:6px 13px;min-height:36px;font-weight:600;font-size:15px}
+.months button[aria-pressed=true]{background:var(--mais);border-color:var(--mais);color:#17200f}
+.months button small{opacity:.7;font-weight:500;margin-left:3px}
+</style>
+<header><div class="wrap">
+  <div class="top"><h1>Häckseln 2027</h1><span id="sync">Lädt …</span></div>
+  <div class="figs">
+    <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
+    <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
+    <div class="fig"><b class="num" id="t-tage">0</b><span>Einsatztage</span></div>
+  </div>
+  <nav class="months" id="months" aria-label="Monat"></nav>
+</div></header>
+
+<style>
+main{padding:14px 12px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.dh h2{font:600 20px/1.1 var(--head);margin:0}
+.dh .sub{font-size:13px;color:var(--mut)}
+.tot{text-align:right}
+.tot b{font:700 26px/1 var(--head);display:block}
+.tot.bad b,.tot.bad .sub{color:var(--red)}
+.ent{display:block;width:100%;text-align:left;background:none;border:0;border-top:3px double var(--line);padding:11px 14px;min-height:44px}
+.ent:first-of-type{border-top:0}
+.ent:active{background:light-dark(#f1f0e7,#222d1e)}
+.r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font:600 13px/1 var(--head);padding:4px 8px;border-radius:6px;background:var(--mais);color:#17200f}
+.tag.gras{background:var(--gras);color:#fff}
+.mach{font:600 16px/1 var(--head)}
+.r1 .hk{margin-left:auto;font:600 17px/1 var(--head)}
+.who{margin:4px 0 2px;font-weight:600}
+.who span{font-weight:400;color:var(--mut)}
+.times{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut)}
+.times b{color:var(--ink);font-weight:600}
+.bem{font-size:14px;margin-top:3px;font-style:italic;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:48px 16px}
+.empty b{display:block;font:600 22px var(--head);color:var(--ink)}
+.exp{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:24px 0 8px}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+#note{text-align:center;font-size:13px;color:var(--mut);min-height:20px}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--mais);color:#17200f;border:0;border-radius:30px;padding:15px 24px;font:700 19px/1 var(--head);box-shadow:0 6px 20px #0004;min-height:54px}
+</style>
+<main class="wrap">
+  <div id="list"></div>
+  <div class="exp"><button class="ghost" id="b-csv">CSV für Excel teilen</button><button class="ghost" id="b-copy">Für Excel kopieren</button></div>
+  <div class="exp"><button class="ghost" id="b-bak">Sicherung teilen</button><label class="ghost" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px">Sicherung laden<input type="file" id="f-bak" accept=".json,application/json" style="display:none"></label></div>
+  <p id="note"></p>
+</main>
+<button class="fab" id="b-add">+ Einsatz</button>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:94vh;border-radius:18px 18px 0 0;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+form{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.fh h3{font:700 24px var(--head);margin:0}
+.x{background:none;border:0;font-size:28px;line-height:1;min-width:44px;min-height:44px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+label .now{float:right;border:0;background:none;color:var(--gras);font-size:13px;font-weight:600;padding:0}
+input,textarea{display:block;width:100%;margin-top:3px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 11px;font-size:17px;min-height:46px}
+textarea{min-height:60px;resize:vertical}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:3px}
+.seg button{border:2px solid var(--line);background:var(--bg);border-radius:10px;min-height:46px;font:600 17px var(--head)}
+.seg button[aria-pressed=true][data-c=mais]{background:var(--mais);border-color:var(--mais);color:#17200f}
+.seg button[aria-pressed=true][data-c=gras]{background:var(--gras);border-color:var(--gras);color:#fff}
+.hint{font-size:13px;color:var(--mut);margin-top:3px;min-height:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:4px 11px;font-size:14px;min-height:34px}
+.sec{font:600 15px var(--head);margin:16px 0 6px;color:var(--gras)}
+.calc{display:flex;gap:18px;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px}
+.calc b{font:700 20px var(--head);display:block}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.pri{flex:1 1 160px;background:var(--field);color:#fff;border:0;border-radius:12px;min-height:50px;font:700 18px var(--head)}
+.del{background:none;border:1px solid var(--red);color:var(--red);border-radius:12px;min-height:50px;padding:0 16px;font-weight:600}
+</style>
+<dialog id="dlg">
+<form id="frm" autocomplete="off">
+  <div class="fh"><h3 id="f-title">Neuer Einsatz</h3><button type="button" class="x" id="b-x" aria-label="Schließen">×</button></div>
+  <div class="g">
+    <label class="full">Datum<input type="date" id="f-datum" required></label>
+    <div class="full"><label>Tätigkeit</label><div class="seg" id="f-taet"></div></div>
+    <label class="full">Maschine<input id="f-maschine" inputmode="numeric" placeholder="z. B. 520"><div class="hint" id="h-maschine"></div><div class="chips" id="c-maschine"></div></label>
+    <label>Kunde<input id="f-kunde" list="l-kunde" autocapitalize="words"></label>
+    <label>Ort<input id="f-ort" list="l-ort" autocapitalize="words"></label>
+  </div>
+  <datalist id="l-kunde"></datalist><datalist id="l-ort"></datalist>
+  <div class="sec">Zeiten <span style="font:400 13px Barlow;color:var(--mut)">– 6, 6 30, 6.30 oder 6,30</span></div>
+  <div class="g g3">
+    <label>Abfahrt<button type="button" class="now" data-f="abfahrt">jetzt</button><input id="f-abfahrt" inputmode="decimal" class="t"></label>
+    <label>Beginn<button type="button" class="now" data-f="beginn">jetzt</button><input id="f-beginn" inputmode="decimal" class="t"></label>
+    <label>Ende<button type="button" class="now" data-f="ende">jetzt</button><input id="f-ende" inputmode="decimal" class="t"></label>
+    <label>Pause (Min)<input id="f-pause" inputmode="numeric"></label>
+    <label>Ankunft<button type="button" class="now" data-f="ankunft">jetzt</button><input id="f-ankunft" inputmode="decimal" class="t"></label>
+    <label>Feierabend<button type="button" class="now" data-f="feierabend">jetzt</button><input id="f-feierabend" inputmode="decimal" class="t"></label>
+  </div>
+  <div class="chips" id="c-pause"></div>
+  <div class="hint">Feierabend gilt für den ganzen Tag. Bei mehreren Einsätzen reicht er beim letzten.</div>
+  <label style="margin-top:10px">Bemerkungen<textarea id="f-bem"></textarea></label>
+  <div class="calc"><div><b class="num" id="c-hk">–</b>Häckselstd.</div><div><b class="num" id="c-ges">–</b>Gesamtstd. Tag</div></div>
+  <div class="acts">
+    <button class="pri" type="submit">Speichern</button>
+    <button class="ghost" type="button" id="b-next">Speichern + nächster Einsatz</button>
+    <button class="del" type="button" id="b-del" hidden>Löschen</button>
+  </div>
+</form>
+</dialog>
+
+<script>
+{
+/* ===== Einstellungen zum Feinjustieren ===== */
+const CFG = {
+  jahr: 2027,
+  heimat: 'Trossau',
+  taetigkeiten: [
+    { k: 'm', text: 'Maishäckseln', c: 'mais' },
+    { k: 'g', text: 'Grashäckseln', c: 'gras' }
+  ],
+  pausen: [0, 15, 30, 45, 60],
+  maschine: n => n == 520 ? 'CHX ' + n : n <= 375 ? 'FX ' + n : 'BiG X ' + n,
+  jetztRunden: 5 // Minuten, auf die "jetzt" rundet
+};
+/* ========================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const WT = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+const LKEY = 'hk2027-daten';
+let items = new Map(), month = 'all', editId = null, taet = CFG.taetigkeiten[0].text;
+
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+/* --- Zeit & Rechnen --- */
+function parseTime(s) {
+  s = String(s || '').trim();
+  if (!s) return '';
+  let h, m = 0;
+  if (/^\d{3,4}$/.test(s)) { h = +s.slice(0, -2); m = +s.slice(-2); }
+  else {
+    const p = s.split(/[\s.,:]+/);
+    h = +p[0]; const b = p[1] || '0';
+    m = b.length === 1 ? +b * 10 : +b;
+  }
+  if (!Number.isFinite(h) || !Number.isFinite(m) || h > 24 || m > 59) return null;
+  return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+const toMin = t => t ? +t.slice(0, 2) * 60 + +t.slice(3) : null;
+const fmt = n => n == null ? '–' : n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const proper = s => String(s || '').trim().replace(/(^|[\s\-\/])(\p{L})/gu, (a, b, c) => b + c.toUpperCase());
+const machLabel = v => v === '' || v == null ? '' : (isNaN(+v) ? String(v) : CFG.maschine(+v));
+function parsePause(s) {
+  s = String(s ?? '').trim();
+  if (!s) return '';
+  if (s.includes(':')) { const [h, m] = s.split(':'); return (+h) * 60 + (+m || 0); }
+  const n = parseInt(s, 10); return Number.isFinite(n) ? n : '';
+}
+function hkStd(e) {
+  const b = toMin(e.beginn), x = toMin(e.ende);
+  if (b == null || x == null) return null;
+  return ((x - b + 1440) % 1440) / 60;
+}
+function dayCalc(list) {
+  const s = [...list].sort(byTime);
+  const ab = s.map(e => toMin(e.abfahrt)).filter(v => v != null);
+  const start = ab.length ? ab[0] : null;
+  const fa = s.map(e => e.feierabend).filter(Boolean);
+  const last = s[s.length - 1];
+  const endT = fa.length ? fa[fa.length - 1] : (last.ankunft || last.ende || '');
+  const pause = s.reduce((a, e) => a + (+e.pause || 0), 0);
+  const bad = start == null || !fa.length;
+  let ges = null;
+  if (start != null && endT) {
+    let end = toMin(endT); if (end < start) end += 1440;
+    ges = (end - start - pause) / 60;
+  }
+  return { ges, bad, feierabend: fa[fa.length - 1] || '', pause, hk: s.reduce((a, e) => a + (hkStd(e) || 0), 0) };
+}
+const byTime = (a, b) => (toMin(a.abfahrt || a.beginn) ?? 9999) - (toMin(b.abfahrt || b.beginn) ?? 9999) || (a.created || 0) - (b.created || 0);
+function groupDays(arr) {
+  const g = {};
+  for (const e of arr) (g[e.datum] ||= []).push(e);
+  return Object.keys(g).sort().reverse().map(d => ({ d, list: g[d].sort(byTime) }));
+}
+const dLabel = d => { const x = new Date(d + 'T12:00'); return WT[x.getDay()] + ' ' + d.slice(8) + '.' + d.slice(5, 7) + '.'; };
+const dFull = d => d.slice(8) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4);
+const todayStr = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
+
+/* --- Anzeige --- */
+function render() {
+  const all = [...items.values()].filter(e => e.datum);
+  const yr = all.filter(e => e.datum.startsWith(CFG.jahr + '-'));
+  const counts = Array(12).fill(0);
+  const dset = new Set();
+  for (const e of yr) { const k = e.datum.slice(0, 7); if (!dset.has(e.datum)) { dset.add(e.datum); counts[+k.slice(5) - 1]++; } }
+  $('months').innerHTML = `<button data-m="all" aria-pressed="${month === 'all'}">Alle</button>` +
+    MON.map((m, i) => `<button data-m="${i + 1}" aria-pressed="${month == i + 1}">${m}${counts[i] ? `<small>${counts[i]}</small>` : ''}</button>`).join('');
+  const shown = month === 'all' ? yr : yr.filter(e => +e.datum.slice(5, 7) == month);
+  const days = groupDays(shown);
+  let ges = 0, hk = 0;
+  const html = days.map(({ d, list }) => {
+    const c = dayCalc(list); ges += c.ges || 0; hk += c.hk;
+    return `<section class="day"><div class="dh"><div><h2>${dLabel(d)}</h2><div class="sub">${list.length > 1 ? list.length + ' Einsätze · ' : ''}Feierabend ${esc(c.feierabend) || '<span style="color:var(--red)">fehlt</span>'}${c.pause ? ' · ' + c.pause + ' Min Pause' : ''}</div></div>
+      <div class="tot num${c.bad ? ' bad' : ''}"><b>${fmt(c.ges)}</b><span class="sub">${c.bad ? (c.feierabend ? 'Abfahrt fehlt' : 'unvollständig') : 'Gesamtstd.'}</span></div></div>
+      ${list.map(e => { const t = CFG.taetigkeiten.find(x => x.text === e.taetigkeit); const h = hkStd(e); return `<button class="ent" data-id="${esc(e.id)}">
+        <div class="r1">${e.taetigkeit ? `<span class="tag ${t ? t.c : ''}">${esc(e.taetigkeit)}</span>` : ''}<span class="mach">${esc(machLabel(e.maschine))}</span><span class="hk num">${h == null ? '' : fmt(h) + ' Std'}</span></div>
+        <div class="who">${esc(e.kunde) || '–'} <span>${e.ort ? '· ' + esc(e.ort) : ''}</span></div>
+        <div class="times num">${[['Abfahrt', e.abfahrt], ['Häckseln', e.beginn || e.ende ? (e.beginn || '?') + '–' + (e.ende || '?') : ''], ['Pause', e.pause ? e.pause + ' Min' : ''], ['Ankunft', e.ankunft]].filter(x => x[1]).map(x => `<span>${x[0]} <b>${esc(x[1])}</b></span>`).join('')}</div>
+        ${e.bem ? `<div class="bem">${esc(e.bem)}</div>` : ''}</button>`; }).join('')}</section>`;
+  }).join('');
+  $('list').innerHTML = html || `<div class="empty"><b>${month === 'all' ? 'Noch keine Einsätze' : 'Keine Einsätze im ' + MON[month - 1]}</b>Tippe unten auf „+ Einsatz“.</div>`;
+  $('t-ges').textContent = fmt(ges);
+  $('t-hk').textContent = fmt(hk);
+  $('t-tage').textContent = days.length;
+  $('t-lbl').textContent = month === 'all' ? 'Gesamtstd. im Jahr' : 'Gesamtstd. im ' + MON[month - 1];
+  const kunden = [...new Set(all.map(e => e.kunde).filter(Boolean))].sort();
+  const orte = [...new Set(all.map(e => e.ort).filter(Boolean))].sort();
+  $('l-kunde').innerHTML = kunden.map(k => `<option value="${esc(k)}">`).join('');
+  $('l-ort').innerHTML = orte.map(k => `<option value="${esc(k)}">`).join('');
+}
+
+/* --- Formular --- */
+const F = ['datum','maschine','kunde','ort','abfahrt','beginn','ende','pause','ankunft','feierabend','bem'];
+function setTaet(t) {
+  taet = t;
+  for (const b of $('f-taet').children) b.setAttribute('aria-pressed', b.dataset.t === t);
+}
+function recent() { return [...items.values()].sort((a, b) => (b.created || 0) - (a.created || 0)); }
+function openForm(e, preset) {
+  editId = e ? e.id : null;
+  const r = recent()[0];
+  const v = e || Object.assign({ datum: (r && r.datum) || todayStr(), maschine: r ? r.maschine : '', taetigkeit: r ? r.taetigkeit : CFG.taetigkeiten[0].text }, preset || {});
+  for (const f of F) $('f-' + f).value = v[f] ?? '';
+  if (!e && !preset && todayStr().startsWith(CFG.jahr + '-')) $('f-datum').value = todayStr();
+  setTaet(v.taetigkeit || CFG.taetigkeiten[0].text);
+  $('f-title').textContent = e ? 'Einsatz bearbeiten' : 'Neuer Einsatz';
+  $('b-del').hidden = !e; $('b-del').textContent = 'Löschen'; $('b-del').dataset.armed = '';
+  $('b-next').hidden = !!e;
+  const ms = [...new Set(recent().map(x => x.maschine).filter(x => x !== '' && x != null))].slice(0, 5);
+  $('c-maschine').innerHTML = ms.map(m => `<button type="button" data-m="${esc(m)}">${esc(machLabel(m))}</button>`).join('');
+  updCalc();
+  $('dlg').showModal();
+}
+function readForm() {
+  const o = {};
+  for (const f of F) o[f] = $('f-' + f).value.trim();
+  for (const f of ['abfahrt','beginn','ende','ankunft','feierabend']) { const t = parseTime(o[f]); o[f] = t || ''; }
+  o.pause = parsePause(o.pause);
+  o.kunde = proper(o.kunde); o.ort = proper(o.ort);
+  o.maschine = o.maschine === '' ? '' : (isNaN(+o.maschine) ? o.maschine : +o.maschine);
+  o.taetigkeit = taet;
+  return o;
+}
+function updCalc() {
+  const o = readForm();
+  $('h-maschine').textContent = o.maschine === '' ? '' : '→ ' + machLabel(o.maschine);
+  $('c-hk').textContent = fmt(hkStd(o));
+  const same = [...items.values()].filter(e => e.datum === o.datum && e.id !== editId);
+  $('c-ges').textContent = o.datum ? fmt(dayCalc([...same, o]).ges) : '–';
+}
+async function save(next) {
+  const o = readForm();
+  if (!o.datum) { $('f-datum').focus(); return; }
+  const old = editId ? items.get(editId) : null;
+  o.id = editId || ('e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  o.created = old ? old.created : Date.now();
+  o.updated = Date.now();
+  items.set(o.id, o); cache(); render();
+  write(o.id, o);
+  if (next) openForm(null, { datum: o.datum, maschine: o.maschine, taetigkeit: o.taetigkeit, kunde: o.kunde, ort: o.ort });
+  else $('dlg').close();
+}
+
+/* --- Speicher --- */
+function cache() { lsSet(LKEY, [...items.values()]); }
+function write() { cache(); }
+const setSync = t => $('sync').textContent = t;
+function note() { const d = lsGet('hk2027-bak'); $('note').textContent = 'Daten liegen nur auf diesem iPhone. ' + (d ? 'Letzte Sicherung: ' + new Date(d).toLocaleDateString('de-DE') : 'Noch keine Sicherung geteilt.'); }
+
+(lsGet(LKEY) || []).forEach(e => e && e.id && items.set(e.id, e));
+render(); note();
+
+setSync('Offline auf diesem iPhone');
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* --- Export --- */
+const COLS = ['Datum','Tätigkeit','Maschine','Kunde','Ort','Abfahrt','Beginn','Ende','Häckselstd.','Pause','Ankunft ' + CFG.heimat,'Feierabend','Gesamtstd.','Bemerkungen'];
+function rows() {
+  const out = [];
+  for (const { d, list } of groupDays([...items.values()].filter(e => e.datum && e.datum.startsWith(CFG.jahr + '-'))).reverse()) {
+    const c = dayCalc(list);
+    list.forEach((e, i) => out.push([dFull(d), e.taetigkeit, machLabel(e.maschine), e.kunde, e.ort, e.abfahrt, e.beginn, e.ende, hkStd(e) == null ? '' : fmt(hkStd(e)), e.pause ? e.pause + ' Min' : '', e.ankunft, i === list.length - 1 ? c.feierabend : '', i === 0 && c.ges != null ? fmt(c.ges) : '', e.bem]));
+  }
+  return out;
+}
+const flash = t => { $('note').textContent = t; setTimeout(note, 3000); };
+async function shareFile(name, text, type) {
+  const file = new File([text], name, { type });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return true; }
+  } catch (e) { if (e.name === 'AbortError') return false; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+}
+$('b-csv').onclick = async () => {
+  const q = v => /[;"\n]/.test(v ?? '') ? '"' + String(v).replace(/"/g, '""') + '"' : (v ?? '');
+  const csv = '\ufeff' + [COLS, ...rows()].map(r => r.map(q).join(';')).join('\r\n');
+  if (await shareFile('Stunden_Haeckseln_' + CFG.jahr + '.csv', csv, 'text/csv')) flash('CSV erstellt.');
+};
+$('b-bak').onclick = async () => {
+  const d = new Date(); const st = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  if (await shareFile('Haeckseln_Sicherung_' + st + '.json', JSON.stringify({ app: 'haeckseln', jahr: CFG.jahr, eintraege: [...items.values()] }, null, 1), 'application/json')) { lsSet('hk2027-bak', Date.now()); note(); }
+};
+$('f-bak').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const arr = Array.isArray(j) ? j : j.eintraege;
+    if (!Array.isArray(arr)) throw 0;
+    let n = 0; for (const x of arr) if (x && x.id && x.datum) { items.set(String(x.id), x); n++; }
+    cache(); render(); flash(n + ' Einträge geladen.');
+  } catch { flash('Datei ist keine gültige Sicherung.'); }
+  e.target.value = '';
+};
+$('b-copy').onclick = async () => {
+  const tsv = [COLS, ...rows()].map(r => r.map(v => String(v ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(tsv); flash('Kopiert – in Excel einfügen.'); } catch { flash('Kopieren nicht erlaubt.'); }
+};
+
+/* --- Ereignisse --- */
+$('f-ankunft').placeholder = 'in ' + CFG.heimat;
+$('f-taet').innerHTML = CFG.taetigkeiten.map(t => `<button type="button" data-t="${esc(t.text)}" data-c="${t.c}" aria-pressed="false">${esc(t.text)}</button>`).join('');
+$('c-pause').innerHTML = CFG.pausen.map(p => `<button type="button" data-p="${p}">${p} Min</button>`).join('');
+$('f-taet').onclick = e => { const b = e.target.closest('button'); if (b) { setTaet(b.dataset.t); updCalc(); } };
+$('c-pause').onclick = e => { const b = e.target.closest('button'); if (b) { $('f-pause').value = b.dataset.p; updCalc(); } };
+$('c-maschine').onclick = e => { const b = e.target.closest('button'); if (b) { $('f-maschine').value = b.dataset.m; updCalc(); } };
+$('months').onclick = e => { const b = e.target.closest('button'); if (b) { month = b.dataset.m; render(); } };
+$('list').onclick = e => { const b = e.target.closest('.ent'); if (b) openForm(items.get(b.dataset.id)); };
+$('b-add').onclick = () => openForm(null);
+$('b-x').onclick = () => $('dlg').close();
+$('frm').onsubmit = e => { e.preventDefault(); save(false); };
+$('b-next').onclick = () => save(true);
+$('b-del').onclick = () => {
+  const b = $('b-del');
+  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Wirklich löschen?'; return; }
+  items.delete(editId); cache(); render(); write(editId, null); $('dlg').close();
+};
+document.querySelectorAll('.now').forEach(b => b.onclick = () => {
+  const n = new Date(); const r = CFG.jetztRunden;
+  let m = Math.round((n.getHours() * 60 + n.getMinutes()) / r) * r % 1440;
+  $('f-' + b.dataset.f).value = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  updCalc();
+});
+$('frm').addEventListener('input', updCalc);
+$('frm').addEventListener('focusout', e => {
+  const t = e.target;
+  if (t.classList.contains('t') && t.value) { const p = parseTime(t.value); t.value = p === null ? t.value : p; t.style.borderColor = p === null ? 'var(--red)' : ''; }
+  if (t.id === 'f-kunde' || t.id === 'f-ort') t.value = proper(t.value);
+  if (t.id === 'f-pause') { const p = parsePause(t.value); t.value = p; }
+  updCalc();
+});
+}
+</script>
+</body>
+</html>
