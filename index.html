@@ -37,7 +37,8 @@ header{background:var(--field);color:#f4f1e2;padding:calc(18px + env(safe-area-i
 .wrap{max-width:760px;margin:0 auto}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 h1{font:700 34px/1.05 var(--head);margin:0}
-#sync{font-size:13px;opacity:.8}
+#sync{font-size:13px;opacity:.8;margin-left:auto}
+.yrs{display:flex;gap:6px}.yrs button{border:1px solid #ffffff40;background:none;color:#f4f1e2;border-radius:8px;padding:4px 10px;min-height:36px;font:600 16px var(--head)}.yrs button[aria-pressed=true]{background:#f4f1e2;color:#17200f}
 .figs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin:18px 0 16px}
 .fig b{display:block;font:700 44px/1 var(--head)}
 .fig:not(:first-child) b{font-size:28px}
@@ -49,7 +50,7 @@ h1{font:700 34px/1.05 var(--head);margin:0}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1>Häckseln 2027</h1><span id="sync">Lädt …</span></div>
+  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync">Lädt …</span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -176,7 +177,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const WT = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 const LKEY = 'hk2027-daten';
-let items = new Map(), month = 'all', editId = null, taet = CFG.taetigkeiten[0].text;
+let jahr = CFG.jahr, items = new Map(), month = 'all', editId = null, taet = CFG.taetigkeiten[0].text;
 
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -239,7 +240,10 @@ const todayStr = () => { const n = new Date(); return n.getFullYear() + '-' + St
 /* --- Anzeige --- */
 function render() {
   const all = [...items.values()].filter(e => e.datum);
-  const yr = all.filter(e => e.datum.startsWith(CFG.jahr + '-'));
+  const years = [...new Set([CFG.jahr, ...all.map(e => +e.datum.slice(0, 4))])].sort();
+  $('yrs').innerHTML = years.length > 1 ? years.map(y => `<button data-y="${y}" aria-pressed="${y === jahr}">${y}</button>`).join('') : '';
+  $('h1').textContent = 'Häckseln ' + jahr;
+  const yr = all.filter(e => e.datum.startsWith(jahr + '-'));
   const counts = Array(12).fill(0);
   const dset = new Set();
   for (const e of yr) { const k = e.datum.slice(0, 7); if (!dset.has(e.datum)) { dset.add(e.datum); counts[+k.slice(5) - 1]++; } }
@@ -279,9 +283,8 @@ function recent() { return [...items.values()].sort((a, b) => (b.created || 0) -
 function openForm(e, preset) {
   editId = e ? e.id : null;
   const r = recent()[0];
-  const v = e || Object.assign({ datum: (r && r.datum) || todayStr(), maschine: r ? r.maschine : '', taetigkeit: r ? r.taetigkeit : CFG.taetigkeiten[0].text }, preset || {});
+  const v = e || Object.assign({ datum: todayStr(), maschine: r ? r.maschine : '', taetigkeit: r ? r.taetigkeit : CFG.taetigkeiten[0].text }, preset || {});
   for (const f of F) $('f-' + f).value = v[f] ?? '';
-  if (!e && !preset && todayStr().startsWith(CFG.jahr + '-')) $('f-datum').value = todayStr();
   setTaet(v.taetigkeit || CFG.taetigkeiten[0].text);
   $('f-title').textContent = e ? 'Einsatz bearbeiten' : 'Neuer Einsatz';
   $('b-del').hidden = !e; $('b-del').textContent = 'Löschen'; $('b-del').dataset.armed = '';
@@ -315,6 +318,8 @@ async function save(next) {
   o.id = editId || ('e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
   o.created = old ? old.created : Date.now();
   o.updated = Date.now();
+  jahr = +o.datum.slice(0, 4);
+  if (month !== 'all' && +o.datum.slice(5, 7) != month) month = 'all';
   items.set(o.id, o); cache(); render();
   write(o.id, o);
   if (next) openForm(null, { datum: o.datum, maschine: o.maschine, taetigkeit: o.taetigkeit, kunde: o.kunde, ort: o.ort });
@@ -338,7 +343,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 const COLS = ['Datum','Tätigkeit','Maschine','Kunde','Ort','Abfahrt','Beginn','Ende','Häckselstd.','Pause','Ankunft ' + CFG.heimat,'Feierabend','Gesamtstd.','Bemerkungen'];
 function rows() {
   const out = [];
-  for (const { d, list } of groupDays([...items.values()].filter(e => e.datum && e.datum.startsWith(CFG.jahr + '-'))).reverse()) {
+  for (const { d, list } of groupDays([...items.values()].filter(e => e.datum && e.datum.startsWith(jahr + '-'))).reverse()) {
     const c = dayCalc(list);
     list.forEach((e, i) => out.push([dFull(d), e.taetigkeit, machLabel(e.maschine), e.kunde, e.ort, e.abfahrt, e.beginn, e.ende, hkStd(e) == null ? '' : fmt(hkStd(e)), e.pause ? e.pause + ' Min' : '', e.ankunft, i === list.length - 1 ? c.feierabend : '', i === 0 && c.ges != null ? fmt(c.ges) : '', e.bem]));
   }
@@ -356,7 +361,7 @@ async function shareFile(name, text, type) {
 $('b-csv').onclick = async () => {
   const q = v => /[;"\n]/.test(v ?? '') ? '"' + String(v).replace(/"/g, '""') + '"' : (v ?? '');
   const csv = '\ufeff' + [COLS, ...rows()].map(r => r.map(q).join(';')).join('\r\n');
-  if (await shareFile('Stunden_Haeckseln_' + CFG.jahr + '.csv', csv, 'text/csv')) flash('CSV erstellt.');
+  if (await shareFile('Stunden_Haeckseln_' + jahr + '.csv', csv, 'text/csv')) flash('CSV erstellt.');
 };
 $('b-bak').onclick = async () => {
   const d = new Date(); const st = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -384,6 +389,7 @@ $('c-pause').innerHTML = CFG.pausen.map(p => `<button type="button" data-p="${p}
 $('f-taet').onclick = e => { const b = e.target.closest('button'); if (b) { setTaet(b.dataset.t); updCalc(); } };
 $('c-pause').onclick = e => { const b = e.target.closest('button'); if (b) { $('f-pause').value = b.dataset.p; updCalc(); } };
 $('c-maschine').onclick = e => { const b = e.target.closest('button'); if (b) { $('f-maschine').value = b.dataset.m; updCalc(); } };
+$('yrs').onclick = e => { const b = e.target.closest('button'); if (b) { jahr = +b.dataset.y; month = 'all'; render(); } };
 $('months').onclick = e => { const b = e.target.closest('button'); if (b) { month = b.dataset.m; render(); } };
 $('list').onclick = e => { const b = e.target.closest('.ent'); if (b) openForm(items.get(b.dataset.id)); };
 $('b-add').onclick = () => openForm(null);
