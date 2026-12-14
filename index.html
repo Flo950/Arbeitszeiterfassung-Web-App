@@ -50,7 +50,7 @@ h1{font:700 34px/1.05 var(--head);margin:0}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v15">Lädt …</span></div>
+  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v16">Lädt …</span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -317,7 +317,7 @@ function recent() { return [...items.values()].sort((a, b) => (b.created || 0) -
 function openForm(e, preset) {
   editId = e ? e.id : null;
   const r = recent()[0];
-  const v = e || Object.assign({ datum: todayStr(), maschine: r ? r.maschine : '', taetigkeit: '' }, preset || {});
+  const v = e || Object.assign({ datum: todayStr(), maschine: '', taetigkeit: '' }, preset || {});
   for (const f of F) $('f-' + f).value = v[f] ?? '';
   showTaet(v.taetigkeit || '');
   $('f-title').textContent = e ? 'Einsatz bearbeiten' : 'Neuer Einsatz';
@@ -355,7 +355,7 @@ async function save(next) {
   if (month !== 'all' && +o.datum.slice(5, 7) != month) month = 'all';
   items.set(o.id, o); cache(); render();
   write(o.id, o);
-  if (next) openForm(null, { datum: o.datum, maschine: o.maschine, kunde: o.kunde, ort: o.ort });
+  if (next) openForm(null, { datum: o.datum, kunde: o.kunde, ort: o.ort });
   else $('dlg').close();
 }
 
