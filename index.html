@@ -38,9 +38,18 @@ header{background:var(--field);color:#f4f1e2;padding:calc(18px + env(safe-area-i
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 h1{font:700 32px/1.05 var(--head);margin:0}
 h1 .ysel{font:inherit;}
-.ysel{position:relative;display:inline-flex;align-items:baseline;gap:4px;color:var(--mais);border-bottom:2px dotted #f4c20d80;cursor:pointer}
-.ysel .car{font-size:.55em;transform:translateY(-.15em)}
-.ysel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;appearance:none;-webkit-appearance:none;border:0}
+.ysel{display:inline-flex;align-items:baseline;gap:4px;padding:0;background:none;border:0;border-bottom:2px dotted #f4c20d80;color:var(--mais);cursor:pointer}
+.ysel .car{font-size:.55em;transform:translateY(-.15em);transition:transform .2s}
+.ysel[aria-expanded=true] .car{transform:translateY(-.15em) rotate(180deg)}
+dialog.ypick{margin:calc(62px + env(safe-area-inset-top)) auto auto max(16px,env(safe-area-inset-left));width:min(280px,calc(100% - 32px));max-width:none;max-height:70vh;overflow-y:auto;border-radius:18px;padding:8px;background:var(--card);color:var(--ink);box-shadow:0 18px 50px #0006;animation:ypop .16s ease-out;transform-origin:top left}
+dialog.ypick::backdrop{background:#0003}
+@keyframes ypop{from{opacity:0;transform:scale(.94) translateY(-6px)}}
+.yph{font-size:13px;font-weight:600;color:var(--mut);padding:6px 12px 4px}
+.yrow{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;padding:0 14px;margin:2px 0;border:0;border-radius:12px;background:none;color:var(--ink);font:700 24px var(--head);text-align:left}
+.yrow small{font:500 14px Barlow,sans-serif;color:var(--mut)}
+.yrow:active{background:var(--bg)}
+.yrow[aria-current=true]{background:var(--mais);color:#17200f}
+.yrow[aria-current=true] small{color:#17200f}
 #sync{font-size:13px;opacity:.8;margin-left:auto}
 .yrs{display:flex;gap:6px}.yrs button{border:1px solid #ffffff40;background:none;color:#f4f1e2;border-radius:8px;padding:4px 10px;min-height:36px;font:600 16px var(--head)}.yrs button[aria-pressed=true]{background:#f4f1e2;color:#17200f}
 .figs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin:18px 0 16px}
@@ -54,7 +63,7 @@ h1 .ysel{font:inherit;}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <label class="ysel"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span><select id="ysel" aria-label="Jahr wählen"></select></label></h1><span id="sync" title="v31"></span></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v32"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -200,6 +209,7 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
 </form>
 <div id="busy" class="busy" hidden><div class="spin"></div><b>Gespeichert</b><span id="busy-sub">Nächster Einsatz …</span></div>
 </dialog>
+<dialog id="ydlg" class="ypick" aria-label="Jahr wählen"><div class="yph">Jahr wählen</div><div id="ylist"></div></dialog>
 <dialog id="conf" class="conf">
   <p class="cq" id="conf-q">Einsatz wirklich löschen?</p>
   <p class="cd" id="conf-txt"></p>
@@ -295,7 +305,8 @@ function render() {
   const all = [...items.values()].filter(e => e.datum);
   const years = [...new Set([CFG.jahr, ...all.map(e => +e.datum.slice(0, 4))])].sort();
   const ys = [...new Set([...years, jahr, new Date().getFullYear(), new Date().getFullYear() + 1])].sort();
-  $('ysel').innerHTML = ys.map(y => `<option value="${y}"${y === jahr ? ' selected' : ''}>${y}</option>`).join('');
+  const tage = y => new Set(all.filter(e => e.datum.startsWith(y + '-')).map(e => e.datum)).size;
+  $('ylist').innerHTML = ys.slice().reverse().map(y => { const n = tage(y); return `<button class="yrow" type="button" data-y="${y}" aria-current="${y === jahr}">${y}<small>${n ? n + (n === 1 ? ' Einsatztag' : ' Einsatztage') : 'keine Einsätze'}</small></button>`; }).join('');
   $('yr').textContent = jahr;
   const yr = all.filter(e => e.datum.startsWith(jahr + '-'));
   const counts = Array(12).fill(0);
@@ -482,7 +493,13 @@ $('b-copy').onclick = async () => {
 /* --- Ereignisse --- */
 $('f-taet').innerHTML = CFG.taetigkeiten.map(t => `<button type="button" data-t="${esc(t.text)}" data-c="${t.c}" aria-pressed="false">${esc(t.text)}</button>`).join('');
 $('f-taet').onclick = e => { const b = e.target.closest('button'); if (b) { setTaet(b.dataset.t === taet ? '' : b.dataset.t); if (FREI && taet === FREI.text) $('f-sonst').focus(); updCalc(); } };
-$('ysel').onchange = e => { jahr = +e.target.value; month = 'all'; render(); };
+$('ybtn').onclick = () => { $('ydlg').showModal(); $('ybtn').setAttribute('aria-expanded', 'true'); };
+$('ydlg').addEventListener('close', () => $('ybtn').setAttribute('aria-expanded', 'false'));
+$('ydlg').addEventListener('click', e => {
+  const b = e.target.closest('.yrow');
+  if (b) { jahr = +b.dataset.y; month = 'all'; render(); $('ydlg').close(); }
+  else if (e.target === $('ydlg')) $('ydlg').close();
+});
 $('months').onclick = e => { const b = e.target.closest('button'); if (b) { month = b.dataset.m; render(); } };
 $('list').onclick = e => {
   const b = e.target.closest('.ent'); if (!b) return;
