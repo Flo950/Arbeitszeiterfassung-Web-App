@@ -50,7 +50,7 @@ h1{font:700 34px/1.05 var(--head);margin:0}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v17">Lädt …</span></div>
+  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v18">Lädt …</span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -137,6 +137,11 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
 .cb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cb button{min-height:50px;font-size:17px}
 .cyes{background:var(--red);color:#fff;border:0;border-radius:10px;font-weight:600}
+.busy{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--card) 88%,transparent);font-size:15px;color:var(--mut)}
+.busy[hidden]{display:none}
+.busy b{font:700 22px var(--head);color:var(--ink)}
+.spin{width:48px;height:48px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--field);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .del{background:none;border:1px solid var(--red);color:var(--red);border-radius:12px;min-height:50px;padding:0 16px;font-weight:600}
 </style>
 <dialog id="dlg">
@@ -169,6 +174,7 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
     <button class="del" type="button" id="b-del" hidden>Löschen</button>
   </div>
 </form>
+<div id="busy" class="busy" hidden><div class="spin"></div><b>Gespeichert</b><span>Nächster Einsatz …</span></div>
 </dialog>
 <dialog id="conf" class="conf">
   <p class="cq">Einsatz wirklich löschen?</p>
@@ -324,7 +330,7 @@ function openForm(e, preset) {
   $('b-del').hidden = !e;
   $('b-next').hidden = !!e;
   updCalc();
-  $('dlg').showModal();
+  if (!$('dlg').open) $('dlg').showModal();
 }
 function readForm() {
   const o = {};
@@ -357,7 +363,11 @@ async function save(next) {
   if (month !== 'all' && +o.datum.slice(5, 7) != month) month = 'all';
   items.set(o.id, o); cache(); render();
   write(o.id, o);
-  if (next) openForm(null, { datum: o.datum, kunde: o.kunde, ort: o.ort });
+  if (next) {
+    const pre = { datum: o.datum, kunde: o.kunde, ort: o.ort };
+    $('busy').hidden = false;
+    setTimeout(() => { openForm(null, pre); $('dlg').scrollTop = 0; $('busy').hidden = true; }, 700);
+  }
   else $('dlg').close();
 }
 
