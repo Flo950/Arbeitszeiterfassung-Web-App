@@ -50,7 +50,7 @@ h1{font:700 34px/1.05 var(--head);margin:0}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v16">Lädt …</span></div>
+  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v17">Lädt …</span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -342,7 +342,9 @@ function updCalc() {
   $('h-maschine').textContent = o.maschine === '' ? '' : '→ ' + machLabel(o.maschine);
   $('c-hk').textContent = fmt(hkStd(o));
   const same = [...items.values()].filter(e => e.datum === o.datum && e.id !== editId);
-  $('c-ges').textContent = o.datum ? fmt(dayCalc([...same, o]).ges) : '–';
+  // Bei einem neuen Einsatz erst rechnen, wenn eine Uhrzeit eingetragen ist
+  const hatZeit = ['abfahrt','beginn','ende','ankunft','feierabend'].some(f => o[f]);
+  $('c-ges').textContent = o.datum && (editId || hatZeit) ? fmt(dayCalc([...same, o]).ges) : '–';
 }
 async function save(next) {
   const o = readForm();
