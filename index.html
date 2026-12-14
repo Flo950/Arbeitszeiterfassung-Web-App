@@ -64,7 +64,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v52"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v55"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -196,6 +196,7 @@ dialog.mpick{width:min(270px,calc(100% - 24px))}
 .mrow{display:block;width:100%;text-align:left;border:0;border-radius:10px;background:none;color:var(--ink);font:600 17px var(--head);padding:10px 12px;min-height:48px}
 .mrow small{display:block;font:400 13px Barlow,sans-serif;color:var(--mut);margin-top:1px}
 .mrow:active{background:var(--bg)}
+.mrow[hidden]{display:none}
 .msep{height:1px;background:var(--line);margin:4px 8px}
 .minfo{font-size:12px;color:var(--mut);padding:6px 12px 6px;border-top:1px solid var(--line);margin-top:4px}
 .minfo:empty{display:none}
@@ -241,15 +242,20 @@ dialog.mpick{width:min(270px,calc(100% - 24px))}
 <div id="busy" class="busy" hidden><div class="spin"></div><b>Speichern …</b><span id="busy-sub">Nächster Einsatz …</span></div>
 </dialog>
 <dialog id="mdlg" class="ypick mpick" aria-label="Menü">
-  <button class="mrow" type="button" id="b-csv">Für Excel exportieren<small id="m-exp-sub"></small></button>
-  <button class="mrow" type="button" id="b-copy">Für Excel kopieren<small>In die Zwischenablage</small></button>
-  <div class="msep"></div>
+  <button class="mrow" type="button" id="b-csv" hidden>Für Excel exportieren<small id="m-exp-sub"></small></button>
+  <button class="mrow" type="button" id="b-copy" hidden>In Zwischenablage kopieren<small>Zum Einfügen in die Excel-Liste</small></button>
   <button class="mrow" type="button" id="b-bak">Sicherung teilen<small id="m-bak-sub"></small></button>
   <button class="mrow" type="button" id="b-load">Sicherung laden<small>Aus einer Sicherungsdatei</small></button>
   <input type="file" id="f-bak" accept=".json,application/json" style="display:none">
   <div class="minfo" id="note"></div>
 </dialog>
 <div id="toast" class="toast" role="status" hidden></div>
+<dialog id="sdlg" class="ypick mpick" aria-label="Auswahl teilen">
+  <div class="yph" id="s-head">Auswahl teilen</div>
+  <button class="mrow" type="button" id="s-msg">Als Nachricht<small>Lesbarer Text, z. B. für WhatsApp oder Mail</small></button>
+  <button class="mrow" type="button" id="s-txt">Für Excel exportieren<small>Datei zum Einfügen in die Liste</small></button>
+  <button class="mrow" type="button" id="s-copy">In Zwischenablage kopieren<small>Zum Einfügen in die Excel-Liste</small></button>
+</dialog>
 <dialog id="ydlg" class="ypick" aria-label="Jahr wählen"><div class="yph">Jahr wählen</div><div id="ylist"></div></dialog>
 <dialog id="conf" class="conf">
   <p class="cq" id="conf-q">Einsatz wirklich löschen?</p>
@@ -588,11 +594,53 @@ $('sel-all').onclick = () => {
   if (ids.every(id => selected.has(id))) ids.forEach(id => selected.delete(id)); else ids.forEach(id => selected.add(id));
   render();
 };
-$('sel-exp').onclick = async () => {
+// Teilen der Auswahl: erst fragen, wie
+$('sel-exp').onclick = () => {
   if (!selected.size) return;
+  $('s-head').textContent = selected.size === 1 ? '1 Einsatz teilen' : selected.size + ' Einsätze teilen';
+  lockScroll(true);
+  const d = $('sdlg'); d.style.margin = '0'; d.style.visibility = 'hidden'; d.showModal();
+  const r = $('sel-exp').getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+  const left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12));
+  d.style.margin = Math.max(12, Math.round(r.top - h - 10)) + 'px auto auto ' + Math.round(left) + 'px';
+  d.style.transformOrigin = 'bottom right'; d.style.visibility = '';
+};
+$('sdlg').addEventListener('close', () => lockScroll(false));
+$('sdlg').addEventListener('click', e => { if (e.target === $('sdlg')) $('sdlg').close(); });
+const mitAuswahl = async fn => {
+  $('sdlg').close();
   expSel = new Set(selected);
-  try { await $('b-csv').onclick(); } finally { expSel = null; }
-  $('sel-n').textContent = 'Exportiert'; setTimeout(render, 2000);
+  try { await fn(); } finally { expSel = null; }
+};
+$('s-txt').onclick = () => mitAuswahl(() => $('b-csv').onclick());
+$('s-copy').onclick = () => mitAuswahl(() => $('b-copy').onclick());
+// Lesbarer Text für Nachrichten
+function nachricht(ids) {
+  const sel = [...items.values()].filter(e => ids.has(e.id) && e.datum);
+  const out = []; let sum = 0;
+  for (const { d, list } of groupDays(sel).reverse()) {
+    const c = dayCalc(list); sum += c.ges || 0;
+    out.push(dLabel(d) + d.slice(0, 4) + (c.ges != null ? ' · Gesamt ' + fmt(c.ges) + ' Std' : ''));
+    for (const e of list) {
+      const teile = [e.taetigkeit, machLabel(e.maschine), [e.kunde, e.ort].filter(Boolean).join(', '),
+        e.abfahrt ? 'Abfahrt ' + e.abfahrt : '', e.beginn || e.ende ? 'Häckseln ' + (e.beginn || '?') + '–' + (e.ende || '?') : '',
+        e.pause ? 'Pause ' + e.pause + ' Min' : '', e.ankunft ? 'Ankunft ' + e.ankunft : '', e.bem].filter(Boolean);
+      out.push('– ' + teile.join(' · '));
+    }
+    if (c.feierabend) out.push('  Feierabend ' + c.feierabend);
+    out.push('');
+  }
+  if (sel.length > 1) out.push('Summe: ' + fmt(sum) + ' Std');
+  return out.join('\n').trim();
+}
+$('s-msg').onclick = async () => {
+  $('sdlg').close();
+  const text = nachricht(new Set(selected));
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+  } catch (err) { if (err && err.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); flash('Text kopiert – in die Nachricht einfügen.'); }
+  catch { flash('Teilen hier nicht möglich.'); }
 };
 $('sel-del').onclick = () => {
   const n = selected.size; if (!n) return;
