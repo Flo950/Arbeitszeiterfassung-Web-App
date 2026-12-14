@@ -50,7 +50,7 @@ h1{font:700 34px/1.05 var(--head);margin:0}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v5">Lädt …</span></div>
+  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v6">Lädt …</span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -85,13 +85,15 @@ main{padding:14px 12px}
 .empty b{display:block;font:600 22px var(--head);color:var(--ink)}
 .exp{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:24px 0 8px}
 .ghost{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.exh{text-align:center;font-size:13px;color:var(--mut);margin:0 0 6px}
 #note{text-align:center;font-size:13px;color:var(--mut);min-height:20px}
 .fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--mais);color:#17200f;border:0;border-radius:30px;padding:15px 24px;font:700 19px/1 var(--head);box-shadow:0 6px 20px #0004;min-height:54px}
 </style>
 <main class="wrap">
   <div id="list"></div>
-  <div class="exp"><button class="ghost" id="b-csv">CSV für Excel teilen</button><button class="ghost" id="b-copy">Für Excel kopieren</button></div>
+  <div class="exp"><button class="ghost" id="b-csv">Für Excel exportieren</button><button class="ghost" id="b-copy">Kopieren</button></div>
   <div class="exp"><button class="ghost" id="b-bak">Sicherung teilen</button><label class="ghost" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px">Sicherung laden<input type="file" id="f-bak" accept=".json,application/json" style="display:none"></label></div>
+  <p class="exh">Exportiert wird, was gerade angezeigt wird: das gewählte Jahr und der gewählte Monat.</p>
   <p id="note"></p>
 </main>
 <button class="fab" id="b-add">+ Einsatz</button>
@@ -357,15 +359,24 @@ if ('serviceWorker' in navigator) {
 }
 
 /* --- Export --- */
-const COLS = ['Datum','Tätigkeit','Maschine','Kunde','Ort','Abfahrt','Beginn','Ende','Häckselstd.','Pause','Ankunft ' + CFG.heimat,'Feierabend','Gesamtstd.','Bemerkungen'];
-function rows() {
+// Zeilen genau in der Spaltenfolge A–N der Excel-Liste, ohne Überschrift.
+// Häckselstd. (I) und Gesamtstd. (M) bleiben leer – die rechnet Excel selbst.
+// Bei mehreren Einsätzen am Tag steht der Feierabend in der ersten Zeile des Tages (wird dort verbunden).
+function excelRows() {
   const out = [];
-  for (const { d, list } of groupDays([...items.values()].filter(e => e.datum && e.datum.startsWith(jahr + '-'))).reverse()) {
+  const sel = [...items.values()].filter(e => e.datum && e.datum.startsWith(jahr + '-') && (month === 'all' || +e.datum.slice(5, 7) == month));
+  for (const { d, list } of groupDays(sel).reverse()) {
     const c = dayCalc(list);
-    list.forEach((e, i) => out.push([dFull(d), e.taetigkeit, machLabel(e.maschine), e.kunde, e.ort, e.abfahrt, e.beginn, e.ende, hkStd(e) == null ? '' : fmt(hkStd(e)), e.pause ? e.pause + ' Min' : '', e.ankunft, i === list.length - 1 ? c.feierabend : '', i === 0 && c.ges != null ? fmt(c.ges) : '', e.bem]));
+    list.forEach((e, i) => out.push([
+      dFull(d), e.taetigkeit, e.maschine ?? '', e.kunde, e.ort, e.abfahrt, e.beginn, e.ende, '',
+      e.pause === '' || e.pause == null ? '' : e.pause, e.ankunft,
+      list.length > 1 ? (i === 0 ? c.feierabend : '') : e.feierabend, '', e.bem
+    ]));
   }
   return out;
 }
+const tsv = () => excelRows().map(r => r.map(v => String(v ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\r\n') + '\r\n';
+const expName = () => 'Haeckseln_' + jahr + (month === 'all' ? '' : '_' + MON[month - 1].replace('ä', 'ae')) + '.txt';
 const flash = t => { $('note').textContent = t; setTimeout(note, 3000); };
 async function shareFile(name, text, type) {
   const file = new File([text], name, { type });
@@ -376,9 +387,8 @@ async function shareFile(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
 }
 $('b-csv').onclick = async () => {
-  const q = v => /[;"\n]/.test(v ?? '') ? '"' + String(v).replace(/"/g, '""') + '"' : (v ?? '');
-  const csv = '\ufeff' + [COLS, ...rows()].map(r => r.map(q).join(';')).join('\r\n');
-  if (await shareFile('Stunden_Haeckseln_' + jahr + '.csv', csv, 'text/csv')) flash('CSV erstellt.');
+  const n = excelRows().length; if (!n) { flash('Keine Einsätze in dieser Ansicht.'); return; }
+  if (await shareFile(expName(), '\ufeff' + tsv(), 'text/plain')) flash(n + ' Zeilen exportiert.');
 };
 $('b-bak').onclick = async () => {
   const d = new Date(); const st = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -395,8 +405,8 @@ $('f-bak').onchange = async e => {
   e.target.value = '';
 };
 $('b-copy').onclick = async () => {
-  const tsv = [COLS, ...rows()].map(r => r.map(v => String(v ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
-  try { await navigator.clipboard.writeText(tsv); flash('Kopiert – in Excel einfügen.'); } catch { flash('Kopieren nicht erlaubt.'); }
+  const n = excelRows().length; if (!n) { flash('Keine Einsätze in dieser Ansicht.'); return; }
+  try { await navigator.clipboard.writeText(tsv()); flash(n + ' Zeilen kopiert.'); } catch { flash('Kopieren nicht erlaubt.'); }
 };
 
 /* --- Ereignisse --- */
