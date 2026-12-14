@@ -63,7 +63,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v34"></span></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v35"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -495,7 +495,16 @@ $('f-taet').innerHTML = CFG.taetigkeiten.map(t => `<button type="button" data-t=
 $('f-taet').onclick = e => { const b = e.target.closest('button'); if (b) { setTaet(b.dataset.t === taet ? '' : b.dataset.t); if (FREI && taet === FREI.text) $('f-sonst').focus(); updCalc(); } };
 // Hintergrund festhalten, solange die Jahresauswahl offen ist
 const lockScroll = on => { for (const el of [document.documentElement, document.body]) el.style.overflow = on ? 'hidden' : ''; };
-$('ybtn').onclick = () => { lockScroll(true); $('ydlg').showModal(); $('ybtn').setAttribute('aria-expanded', 'true'); };
+$('ybtn').onclick = () => {
+  lockScroll(true);
+  const d = $('ydlg'); d.style.margin = '0'; d.style.visibility = 'hidden'; d.showModal();
+  // Fenster direkt unter die Jahreszahl setzen, rechtsbündig mit ihr
+  const r = $('ybtn').getBoundingClientRect(), w = d.offsetWidth;
+  const left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12));
+  d.style.margin = Math.round(r.bottom + 8) + 'px auto auto ' + Math.round(left) + 'px';
+  d.style.transformOrigin = 'top right'; d.style.visibility = '';
+  $('ybtn').setAttribute('aria-expanded', 'true');
+};
 $('ydlg').addEventListener('close', () => { lockScroll(false); $('ybtn').setAttribute('aria-expanded', 'false'); });
 $('ydlg').addEventListener('touchmove', e => { if ($('ydlg').scrollHeight <= $('ydlg').clientHeight || e.target === $('ydlg')) e.preventDefault(); }, { passive: false });
 $('ydlg').addEventListener('wheel', e => { if (e.target === $('ydlg')) e.preventDefault(); }, { passive: false });
