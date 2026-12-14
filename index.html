@@ -41,12 +41,12 @@ h1 .ysel{font:inherit;}
 .ysel{display:inline-flex;align-items:baseline;gap:4px;padding:0;background:none;border:0;border-bottom:2px dotted #f4c20d80;color:var(--mais);cursor:pointer}
 .ysel .car{font-size:.55em;transform:translateY(-.15em);transition:transform .2s}
 .ysel[aria-expanded=true] .car{transform:translateY(-.15em) rotate(180deg)}
-dialog.ypick{margin:calc(62px + env(safe-area-inset-top)) auto auto max(16px,env(safe-area-inset-left));width:min(280px,calc(100% - 32px));max-width:none;max-height:70vh;overflow-y:auto;border-radius:18px;padding:8px;background:var(--card);color:var(--ink);box-shadow:0 18px 50px #0006;animation:ypop .16s ease-out;transform-origin:top left}
+dialog.ypick{margin:calc(62px + env(safe-area-inset-top)) auto auto max(16px,env(safe-area-inset-left));width:min(210px,calc(100% - 32px));max-width:none;max-height:60vh;overflow-y:auto;overscroll-behavior:contain;border-radius:14px;padding:5px;background:var(--card);color:var(--ink);box-shadow:0 18px 50px #0006;animation:ypop .16s ease-out;transform-origin:top left}
 dialog.ypick::backdrop{background:#0003}
 @keyframes ypop{from{opacity:0;transform:scale(.94) translateY(-6px)}}
-.yph{font-size:13px;font-weight:600;color:var(--mut);padding:6px 12px 4px}
-.yrow{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;padding:0 14px;margin:2px 0;border:0;border-radius:12px;background:none;color:var(--ink);font:700 24px var(--head);text-align:left}
-.yrow small{font:500 14px Barlow,sans-serif;color:var(--mut)}
+.yph{font-size:12px;font-weight:600;color:var(--mut);padding:4px 10px 2px}
+.yrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px;margin:1px 0;border:0;border-radius:9px;background:none;color:var(--ink);font:700 19px var(--head);text-align:left}
+.yrow small{font:500 13px Barlow,sans-serif;color:var(--mut)}
 .yrow:active{background:var(--bg)}
 .yrow[aria-current=true]{background:var(--mais);color:#17200f}
 .yrow[aria-current=true] small{color:#17200f}
@@ -63,7 +63,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v32"></span></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v34"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -81,7 +81,7 @@ main{padding:14px 12px}
 .tot{text-align:right}
 .tot b{font:700 26px/1 var(--head);display:block}
 .tot.bad b,.tot.bad .sub{color:var(--red)}
-.ent{display:block;width:100%;text-align:left;background:none;border:0;border-top:3px double var(--line);padding:11px 14px;min-height:44px}
+.ent{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 14px;min-height:44px}
 .ent:first-of-type{border-top:0}
 .ent:active{background:light-dark(#f1f0e7,#222d1e)}
 .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -493,8 +493,12 @@ $('b-copy').onclick = async () => {
 /* --- Ereignisse --- */
 $('f-taet').innerHTML = CFG.taetigkeiten.map(t => `<button type="button" data-t="${esc(t.text)}" data-c="${t.c}" aria-pressed="false">${esc(t.text)}</button>`).join('');
 $('f-taet').onclick = e => { const b = e.target.closest('button'); if (b) { setTaet(b.dataset.t === taet ? '' : b.dataset.t); if (FREI && taet === FREI.text) $('f-sonst').focus(); updCalc(); } };
-$('ybtn').onclick = () => { $('ydlg').showModal(); $('ybtn').setAttribute('aria-expanded', 'true'); };
-$('ydlg').addEventListener('close', () => $('ybtn').setAttribute('aria-expanded', 'false'));
+// Hintergrund festhalten, solange die Jahresauswahl offen ist
+const lockScroll = on => { for (const el of [document.documentElement, document.body]) el.style.overflow = on ? 'hidden' : ''; };
+$('ybtn').onclick = () => { lockScroll(true); $('ydlg').showModal(); $('ybtn').setAttribute('aria-expanded', 'true'); };
+$('ydlg').addEventListener('close', () => { lockScroll(false); $('ybtn').setAttribute('aria-expanded', 'false'); });
+$('ydlg').addEventListener('touchmove', e => { if ($('ydlg').scrollHeight <= $('ydlg').clientHeight || e.target === $('ydlg')) e.preventDefault(); }, { passive: false });
+$('ydlg').addEventListener('wheel', e => { if (e.target === $('ydlg')) e.preventDefault(); }, { passive: false });
 $('ydlg').addEventListener('click', e => {
   const b = e.target.closest('.yrow');
   if (b) { jahr = +b.dataset.y; month = 'all'; render(); $('ydlg').close(); }
