@@ -54,7 +54,7 @@ h1 .ysel{font:inherit;}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <label class="ysel"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span><select id="ysel" aria-label="Jahr wählen"></select></label></h1><span id="sync" title="v25"></span></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <label class="ysel"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span><select id="ysel" aria-label="Jahr wählen"></select></label></h1><span id="sync" title="v31"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -93,7 +93,26 @@ main{padding:14px 12px}
 #note{text-align:center;font-size:13px;color:var(--mut);min-height:20px}
 .fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--mais);color:#17200f;border:0;border-radius:30px;padding:15px 24px;font:700 19px/1 var(--head);box-shadow:0 6px 20px #0004;min-height:54px}
 </style>
+<style>
+.ltools{display:flex;justify-content:flex-end;margin:-6px 2px 4px}
+.ltools[hidden]{display:none}
+.lnk{background:none;border:0;color:var(--gras);font-weight:600;font-size:17px;min-height:44px;padding:0 6px}
+.ent{position:relative}
+.sel .ent{padding-left:54px}
+.chk{display:none;position:absolute;left:16px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:2px solid var(--mut)}
+.sel .chk{display:block}
+.chk.on{background:var(--gras);border-color:var(--gras)}
+.chk.on::after{content:"";position:absolute;left:7px;top:3px;width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.selbar[hidden],.fab[hidden]{display:none}
+#sel-n{font-weight:600}
+.trash{background:none;border:0;color:var(--red);min-width:48px;min-height:48px;display:grid;place-items:center}
+.trash:disabled{opacity:.3}
+.selact{display:flex;gap:2px}
+.shr{color:var(--gras)}
+</style>
 <main class="wrap">
+  <div class="ltools" id="ltools" hidden><button class="lnk" id="b-sel" type="button">Auswählen</button></div>
   <div id="list"></div>
   <div class="exp"><button class="ghost" id="b-csv">Für Excel exportieren</button><button class="ghost" id="b-copy">Kopieren</button></div>
   <div class="exp"><button class="ghost" id="b-bak">Sicherung teilen</button><label class="ghost" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px">Sicherung laden<input type="file" id="f-bak" accept=".json,application/json" style="display:none"></label></div>
@@ -101,6 +120,7 @@ main{padding:14px 12px}
   <p id="note"></p>
 </main>
 <button class="fab" id="b-add">+ Einsatz</button>
+<div class="selbar" id="selbar" hidden><button class="lnk" id="sel-all" type="button">Alle auswählen</button><span id="sel-n">0 ausgewählt</span><span class="selact"><button class="trash shr" id="sel-exp" type="button" aria-label="Ausgewählte für Excel exportieren" disabled><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></button><button class="trash" id="sel-del" type="button" aria-label="Ausgewählte löschen" disabled><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></span></div>
 
 <style>
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:calc(100dvh - env(safe-area-inset-top) - 24px);overscroll-behavior:contain;border-radius:18px 18px 0 0;background:var(--card);color:var(--ink)}
@@ -178,10 +198,10 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
     <button class="del" type="button" id="b-del" hidden>Löschen</button>
   </div>
 </form>
-<div id="busy" class="busy" hidden><div class="spin"></div><b>Gespeichert</b><span>Nächster Einsatz …</span></div>
+<div id="busy" class="busy" hidden><div class="spin"></div><b>Gespeichert</b><span id="busy-sub">Nächster Einsatz …</span></div>
 </dialog>
 <dialog id="conf" class="conf">
-  <p class="cq">Einsatz wirklich löschen?</p>
+  <p class="cq" id="conf-q">Einsatz wirklich löschen?</p>
   <p class="cd" id="conf-txt"></p>
   <div class="cb"><button type="button" class="ghost" id="conf-no">Nein</button><button type="button" class="cyes" id="conf-yes">Ja</button></div>
 </dialog>
@@ -209,6 +229,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const WT = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 const LKEY = 'hk2027-daten';
+let selMode = false, selected = new Set(), confMode = 'one', confStufe = 1;
 let jahr = CFG.jahr, items = new Map(), month = 'all', editId = null, taet = '';
 
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -287,15 +308,24 @@ function render() {
   let ges = 0, hk = 0;
   const html = days.map(({ d, list }) => {
     const c = dayCalc(list); ges += c.ges || 0; hk += c.hk;
-    return `<section class="day"><div class="dh"><div><h2>${dLabel(d)}</h2><div class="sub">${list.length > 1 ? list.length + ' Einsätze' : ''}</div></div>
+    return `<section class="day"><div class="dh"><div><h2>${dLabel(d)}</h2><div class="sub">${list.length === 1 ? '1 Einsatz' : list.length + ' Einsätze'}</div></div>
       <div class="tot num${c.bad ? ' bad' : ''}"><b>${fmt(c.ges)}</b><span class="sub">${c.bad ? (c.feierabend ? 'Abfahrt fehlt' : 'unvollständig') : 'Gesamtstd.'}</span></div></div>
-      ${list.map(e => { const t = CFG.taetigkeiten.find(x => x.text === e.taetigkeit && !x.frei) || FREI; const h = hkStd(e); return `<button class="ent" data-id="${esc(e.id)}">
-        <div class="r1">${e.taetigkeit ? `<span class="tag ${t ? t.c : ''}">${esc(e.taetigkeit)}</span>` : ''}<span class="mach">${esc(machLabel(e.maschine))}</span><span class="hk num">${h == null ? '' : fmt(h) + ' Std'}</span></div>
+      ${list.map(e => { const t = CFG.taetigkeiten.find(x => x.text === e.taetigkeit && !x.frei) || FREI; const h = hkStd(e); return `<button class="ent" data-id="${esc(e.id)}"><span class="chk${selected.has(e.id) ? ' on' : ''}"></span>
+        <div class="r1">${e.taetigkeit ? `<span class="tag ${t ? t.c : ''}">${esc(e.taetigkeit)}</span>` : ''}<span class="mach">${esc(machLabel(e.maschine))}</span></div>
         <div class="who">${esc(e.kunde) || '–'} <span>${e.ort ? '· ' + esc(e.ort) : ''}</span></div>
         ${CFG.zeitenInListe ? `<div class="times num">${[['Abfahrt', e.abfahrt], ['Häckseln', e.beginn || e.ende ? (e.beginn || '?') + '–' + (e.ende || '?') : ''], ['Pause', e.pause ? e.pause + ' Min' : ''], ['Ankunft', e.ankunft]].filter(x => x[1]).map(x => `<span>${x[0]} <b>${esc(x[1])}</b></span>`).join('')}</div>` : ''}
         ${e.bem ? `<div class="bem">${esc(e.bem)}</div>` : ''}</button>`; }).join('')}</section>`;
   }).join('');
   $('list').innerHTML = html || `<div class="empty"><b>${month === 'all' ? 'Noch keine Einsätze' : 'Keine Einsätze im ' + MON[month - 1]}</b>Tippe unten auf „+ Einsatz“.</div>`;
+  $('ltools').hidden = !days.length && !selMode;
+  $('list').classList.toggle('sel', selMode);
+  $('b-sel').textContent = selMode ? 'Fertig' : 'Auswählen';
+  $('selbar').hidden = !selMode; $('b-add').hidden = selMode;
+  for (const id of [...selected]) if (!items.has(id)) selected.delete(id);
+  $('sel-n').textContent = selected.size + ' ausgewählt';
+  $('sel-del').disabled = !selected.size; $('sel-exp').disabled = !selected.size;
+  const shownIds = shown.map(e => e.id);
+  $('sel-all').textContent = shownIds.length && shownIds.every(id => selected.has(id)) ? 'Keine auswählen' : 'Alle auswählen';
   $('t-ges').textContent = fmt(ges);
   $('t-hk').textContent = fmt(hk);
   $('t-tage').textContent = days.length;
@@ -371,10 +401,12 @@ async function save(next) {
   write(o.id, o);
   if (next) {
     const pre = { datum: o.datum, kunde: o.kunde, ort: o.ort };
-    $('busy').hidden = false;
+    $('busy-sub').textContent = 'Nächster Einsatz …'; $('busy').hidden = false;
     setTimeout(() => { openForm(null, pre); $('dlg').scrollTop = 0; $('busy').hidden = true; }, 700);
+  } else {
+    $('busy-sub').textContent = ''; $('busy').hidden = false;
+    setTimeout(() => { $('dlg').close(); $('busy').hidden = true; }, 700);
   }
-  else $('dlg').close();
 }
 
 /* --- Speicher --- */
@@ -399,9 +431,10 @@ if ('serviceWorker' in navigator) {
 // Zeilen genau in der Spaltenfolge A–N der Excel-Liste, ohne Überschrift.
 // Häckselstd. (I) und Gesamtstd. (M) bleiben leer – die rechnet Excel selbst.
 // Bei mehreren Einsätzen am Tag steht der Feierabend in der ersten Zeile des Tages (wird dort verbunden).
+let expSel = null; // gesetzt beim Export der Auswahl
 function excelRows() {
   const out = [];
-  const sel = [...items.values()].filter(e => e.datum && e.datum.startsWith(jahr + '-') && (month === 'all' || +e.datum.slice(5, 7) == month));
+  const sel = expSel ? [...items.values()].filter(e => expSel.has(e.id) && e.datum) : [...items.values()].filter(e => e.datum && e.datum.startsWith(jahr + '-') && (month === 'all' || +e.datum.slice(5, 7) == month));
   for (const { d, list } of groupDays(sel).reverse()) {
     const c = dayCalc(list);
     list.forEach((e, i) => out.push([
@@ -413,7 +446,7 @@ function excelRows() {
   return out;
 }
 const tsv = () => excelRows().map(r => r.map(v => String(v ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\r\n') + '\r\n';
-const expName = () => 'Haeckseln_' + jahr + (month === 'all' ? '' : '_' + MON[month - 1].replace('ä', 'ae')) + '.txt';
+const expName = () => 'Haeckseln_' + jahr + (expSel ? '_Auswahl' : month === 'all' ? '' : '_' + MON[month - 1].replace('ä', 'ae')) + '.txt';
 const flash = t => { $('note').textContent = t; setTimeout(note, 3000); };
 async function shareFile(name, text, type) {
   const file = new File([text], name, { type });
@@ -451,7 +484,31 @@ $('f-taet').innerHTML = CFG.taetigkeiten.map(t => `<button type="button" data-t=
 $('f-taet').onclick = e => { const b = e.target.closest('button'); if (b) { setTaet(b.dataset.t === taet ? '' : b.dataset.t); if (FREI && taet === FREI.text) $('f-sonst').focus(); updCalc(); } };
 $('ysel').onchange = e => { jahr = +e.target.value; month = 'all'; render(); };
 $('months').onclick = e => { const b = e.target.closest('button'); if (b) { month = b.dataset.m; render(); } };
-$('list').onclick = e => { const b = e.target.closest('.ent'); if (b) openForm(items.get(b.dataset.id)); };
+$('list').onclick = e => {
+  const b = e.target.closest('.ent'); if (!b) return;
+  const id = b.dataset.id;
+  if (selMode) { selected.has(id) ? selected.delete(id) : selected.add(id); render(); }
+  else openForm(items.get(id));
+};
+$('b-sel').onclick = () => { selMode = !selMode; selected.clear(); render(); };
+$('sel-all').onclick = () => {
+  const ids = [...items.values()].filter(e => e.datum && e.datum.startsWith(jahr + '-') && (month === 'all' || +e.datum.slice(5, 7) == month)).map(e => e.id);
+  if (ids.every(id => selected.has(id))) ids.forEach(id => selected.delete(id)); else ids.forEach(id => selected.add(id));
+  render();
+};
+$('sel-exp').onclick = async () => {
+  if (!selected.size) return;
+  expSel = new Set(selected);
+  try { await $('b-csv').onclick(); } finally { expSel = null; }
+  $('sel-n').textContent = 'Exportiert'; setTimeout(render, 2000);
+};
+$('sel-del').onclick = () => {
+  const n = selected.size; if (!n) return;
+  confMode = 'many'; confStufe = 1;
+  $('conf-q').textContent = n === 1 ? 'Einsatz wirklich löschen?' : n + ' Einsätze wirklich löschen?';
+  $('conf-txt').textContent = '';
+  $('conf').showModal();
+};
 $('b-add').onclick = () => openForm(null);
 $('b-x').onclick = () => $('dlg').close();
 $('b-cancel').onclick = () => $('dlg').close();
@@ -459,6 +516,7 @@ $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').cl
 $('frm').onsubmit = e => { e.preventDefault(); save(false); };
 $('b-next').onclick = () => save(true);
 $('b-del').onclick = () => {
+  confMode = 'one'; $('conf-q').textContent = 'Einsatz wirklich löschen?';
   const e = items.get(editId);
   $('conf-txt').textContent = e ? dFull(e.datum) + (e.kunde ? ' · ' + e.kunde : '') + (e.maschine !== '' && e.maschine != null ? ' · ' + machLabel(e.maschine) : '') : '';
   $('conf').showModal();
@@ -466,7 +524,25 @@ $('b-del').onclick = () => {
 $('conf-no').onclick = () => $('conf').close();
 $('conf').addEventListener('click', e => { if (e.target === $('conf')) $('conf').close(); });
 $('conf-yes').onclick = () => {
+  if (confMode === 'many' && confStufe === 1) {
+    // Alles in der Ansicht ausgewählt -> zweite Sicherheitsabfrage
+    const ids = [...items.values()].filter(e => e.datum && e.datum.startsWith(jahr + '-') && (month === 'all' || +e.datum.slice(5, 7) == month)).map(e => e.id);
+    if (ids.length > 1 && ids.every(id => selected.has(id))) {
+      confStufe = 2;
+      $('conf-q').textContent = 'Wirklich alle Einträge unwiderruflich löschen?';
+      $('conf-txt').textContent = selected.size + ' Einsätze – das kann nicht rückgängig gemacht werden.';
+      return;
+    }
+  }
   $('conf').close();
+  if (confMode === 'many') {
+    const ids = [...selected];
+    ids.forEach(id => items.delete(id)); cache();
+    selected.clear(); selMode = false; render();
+    ids.forEach(id => write(id, null));
+    flash(ids.length === 1 ? '1 Einsatz gelöscht.' : ids.length + ' Einsätze gelöscht.');
+    return;
+  }
   items.delete(editId); cache(); render(); write(editId, null); $('dlg').close();
 };
 document.querySelectorAll('.now').forEach(b => b.onclick = () => {
