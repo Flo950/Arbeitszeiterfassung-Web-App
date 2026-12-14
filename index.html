@@ -50,7 +50,7 @@ h1{font:700 34px/1.05 var(--head);margin:0}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v22"></span></div>
+  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v23"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -91,7 +91,7 @@ main{padding:14px 12px}
 </style>
 <main class="wrap">
   <div id="list"></div>
-  <div class="exp"><button class="ghost" id="b-csv">Für Excel exportieren</button><button class="ghost" id="b-copy">Kopieren</button></div>
+  <div class="exp"><button class="ghost" id="b-csv">Für Excel exportieren</button><button class="ghost" id="b-copy">Kopieren</button><button class="ghost" id="b-pdf">Als PDF</button></div>
   <div class="exp"><button class="ghost" id="b-bak">Sicherung teilen</button><label class="ghost" style="display:inline-flex;align-items:center;color:var(--ink);font-size:16px">Sicherung laden<input type="file" id="f-bak" accept=".json,application/json" style="display:none"></label></div>
   <p class="exh">Exportiert wird, was gerade angezeigt wird: das gewählte Jahr und der gewählte Monat.</p>
   <p id="note"></p>
@@ -409,6 +409,66 @@ function excelRows() {
 }
 const tsv = () => excelRows().map(r => r.map(v => String(v ?? '').replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\r\n') + '\r\n';
 const expName = () => 'Haeckseln_' + jahr + (month === 'all' ? '' : '_' + MON[month - 1].replace('ä', 'ae')) + '.txt';
+const PDFLIBS = ['lib/jspdf.umd.min.js', 'lib/jspdf.plugin.autotable.min.js'];
+/* --- PDF (A4 quer, wie der Ausdruck der Excel-Liste) --- */
+const MONL = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+let libP = null;
+function loadLibs() {
+  if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) return Promise.resolve();
+  if (libP) return libP;
+  libP = PDFLIBS.reduce((p, src) => p.then(() => new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s);
+  })), Promise.resolve());
+  libP.catch(() => { libP = null; });
+  return libP;
+}
+async function makePdf() {
+  await loadLibs();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const sel = [...items.values()].filter(e => e.datum && e.datum.startsWith(jahr + '-') && (month === 'all' || +e.datum.slice(5, 7) == month));
+  const body = []; let total = 0;
+  const RED = [196, 39, 27], BLACK = [0, 0, 0];
+  for (const { d, list } of groupDays(sel).reverse()) {
+    const c = dayCalc(list); total += c.ges || 0;
+    list.forEach((e, i) => {
+      const h = hkStd(e);
+      const row = [dFull(d), e.taetigkeit || '', machLabel(e.maschine), e.kunde || '', e.ort || '', e.abfahrt || '', e.beginn || '', e.ende || '',
+        h == null ? '' : fmt(h), e.pause ? e.pause + ' Min' : '', e.ankunft || ''];
+      if (i === 0) row.push(
+        { content: c.feierabend || '', rowSpan: list.length, styles: { halign: 'center' } },
+        { content: c.ges == null ? '' : fmt(c.ges), rowSpan: list.length, styles: { halign: 'center', textColor: c.bad ? RED : BLACK, fontStyle: c.bad ? 'bold' : 'normal' } });
+      row.push(e.bem || '');
+      body.push(row);
+    });
+  }
+  const head = [['Datum', 'Tätigkeit', 'Maschine', 'Kunde', 'Ort', 'Abfahrt', 'Beginn', 'Ende', 'Häcksel-\nstd.', 'Pause', 'Ankunft\n' + CFG.heimat, 'Feier-\nabend', 'Gesamt-\nstd.', 'Bemerkungen']];
+  const foot = [['', '', '', '', '', '', '', '', '', '', '', { content: 'Summe', styles: { halign: 'right' } }, { content: fmt(total), styles: { halign: 'center' } }, '']];
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+  doc.text('Häckseln ' + jahr + (month === 'all' ? '' : ' – ' + MONL[month - 1]), 10, 14);
+  const W = [19, 24, 18, 28, 26, 15, 14, 13, 15, 14, 17, 15, 15];
+  const columnStyles = {}; W.forEach((w, i) => columnStyles[i] = { cellWidth: w });
+  const opts = {
+    startY: 19, head, body, foot, theme: 'grid', showHead: 'everyPage', showFoot: 'lastPage',
+    margin: { left: 10, right: 10, top: 12, bottom: 12 },
+    styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 1.6, lineColor: BLACK, lineWidth: 0.15, textColor: BLACK, valign: 'middle', overflow: 'linebreak' },
+    headStyles: { fillColor: [255, 255, 255], textColor: BLACK, fontStyle: 'bold', fontSize: 7.5 },
+    footStyles: { fillColor: [255, 255, 255], textColor: BLACK, fontStyle: 'bold' },
+    columnStyles,
+    didDrawCell: data => { // doppelte Linie zwischen den Zeilen
+      if (data.section === 'body' && data.row.index > 0) {
+        doc.setDrawColor(0); doc.setLineWidth(0.15);
+        doc.line(data.cell.x, data.cell.y + 0.7, data.cell.x + data.cell.width, data.cell.y + 0.7);
+      }
+    }
+  };
+  if (typeof doc.autoTable === 'function') doc.autoTable(opts);
+  else (window.jspdfAutoTable.autoTable || window.jspdfAutoTable.default)(doc, opts);
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text('Seite ' + i + ' von ' + n, 287, 205, { align: 'right' }); }
+  return { blob: doc.output('blob'), rows: body.length };
+}
+const pdfName = () => 'Haeckseln_' + jahr + (month === 'all' ? '' : '_' + MON[month - 1].replace('ä', 'ae')) + '.pdf';
 const flash = t => { $('note').textContent = t; setTimeout(note, 3000); };
 async function shareFile(name, text, type) {
   const file = new File([text], name, { type });
@@ -435,6 +495,15 @@ $('f-bak').onchange = async e => {
     cache(); render(); flash(n + ' Einträge geladen.');
   } catch { flash('Datei ist keine gültige Sicherung.'); }
   e.target.value = '';
+};
+$('b-pdf').onclick = async () => {
+  const b = $('b-pdf'); if (b.disabled) return; b.disabled = true; flash('PDF wird erstellt …');
+  try {
+    const { blob, rows } = await makePdf();
+    if (!rows) { flash('Keine Einsätze in dieser Ansicht.'); return; }
+    if (await shareFile(pdfName(), blob, 'application/pdf')) flash('PDF erstellt.');
+  } catch (err) { flash('PDF konnte nicht erstellt werden.'); }
+  finally { b.disabled = false; }
 };
 $('b-copy').onclick = async () => {
   const n = excelRows().length; if (!n) { flash('Keine Einsätze in dieser Ansicht.'); return; }

@@ -1,10 +1,11 @@
 // Version erhöhen, wenn die App geändert wird.
-const VERSION = 'haeckseln-v22';
+const VERSION = 'haeckseln-v23';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2',
   'fonts/barlow-semi-condensed-latin-500-normal.woff2', 'fonts/barlow-semi-condensed-latin-600-normal.woff2',
-  'fonts/barlow-semi-condensed-latin-700-normal.woff2'
+  'fonts/barlow-semi-condensed-latin-700-normal.woff2',
+  'lib/jspdf.umd.min.js', 'lib/jspdf.plugin.autotable.min.js'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
