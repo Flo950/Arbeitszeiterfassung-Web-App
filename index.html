@@ -63,7 +63,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v37"></span></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v38"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -175,10 +175,10 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
 .busy b{font:700 22px var(--head);color:var(--ink)}
 .spin{width:48px;height:48px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--field);animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.kbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:light-dark(#d3d5db,#2b2d2f);border-top:1px solid #0002}
+.kbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--field);box-shadow:0 -4px 14px #0004}
 .kbar[hidden]{display:none}
-#kb-done{background:none;border:0;color:var(--gras);font:600 17px var(--head);min-height:40px;padding:0 6px}
-#kb-now{background:var(--field);color:#fff;border:0;border-radius:20px;font:600 17px var(--head);min-height:40px;padding:0 18px}
+#kb-done{background:none;border:2px solid #ffffff80;border-radius:22px;color:#fff;font:600 18px var(--head);min-height:44px;padding:0 16px}
+#kb-now{background:var(--mais);color:#17200f;border:0;border-radius:22px;font:700 20px var(--head);min-height:44px;padding:0 22px;box-shadow:0 2px 6px #0003}
 .del{background:none;border:1px solid var(--red);color:var(--red);border-radius:12px;min-height:50px;padding:0 16px;font-weight:600}
 </style>
 <dialog id="dlg">
