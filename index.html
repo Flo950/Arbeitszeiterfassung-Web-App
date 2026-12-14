@@ -50,7 +50,7 @@ h1{font:700 34px/1.05 var(--head);margin:0}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v20"></span></div>
+  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v21"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -281,7 +281,7 @@ function render() {
   let ges = 0, hk = 0;
   const html = days.map(({ d, list }) => {
     const c = dayCalc(list); ges += c.ges || 0; hk += c.hk;
-    return `<section class="day"><div class="dh"><div><h2>${dLabel(d)}</h2><div class="sub">${[list.length > 1 ? list.length + ' Einsätze' : '', c.pause ? c.pause + ' Min Pause' : ''].filter(Boolean).join(' · ')}</div></div>
+    return `<section class="day"><div class="dh"><div><h2>${dLabel(d)}</h2><div class="sub">${list.length > 1 ? list.length + ' Einsätze' : ''}</div></div>
       <div class="tot num${c.bad ? ' bad' : ''}"><b>${fmt(c.ges)}</b><span class="sub">${c.bad ? (c.feierabend ? 'Abfahrt fehlt' : 'unvollständig') : 'Gesamtstd.'}</span></div></div>
       ${list.map(e => { const t = CFG.taetigkeiten.find(x => x.text === e.taetigkeit && !x.frei) || FREI; const h = hkStd(e); return `<button class="ent" data-id="${esc(e.id)}">
         <div class="r1">${e.taetigkeit ? `<span class="tag ${t ? t.c : ''}">${esc(e.taetigkeit)}</span>` : ''}<span class="mach">${esc(machLabel(e.maschine))}</span><span class="hk num">${h == null ? '' : fmt(h) + ' Std'}</span></div>
