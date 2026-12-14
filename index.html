@@ -63,7 +63,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v43"></span></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v46"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -147,7 +147,7 @@ form{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .full{grid-column:1/-1}
 label{display:block;font-size:13px;font-weight:600;color:var(--mut)}
-label .now{float:right;border:0;background:none;color:var(--gras);font-size:13px;font-weight:600;padding:0}
+label .now{float:right;border:0;background:none;color:var(--gras);font-size:14px;font-weight:600;padding:0 2px;margin:-6px -2px -6px 0;min-height:30px}
 input,textarea{display:block;width:100%;margin-top:3px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 11px;font-size:17px;min-height:46px}
 textarea{min-height:60px;resize:vertical}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:3px}.seg button:last-child:nth-child(odd){grid-column:1/-1}
@@ -175,11 +175,11 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
 .busy b{font:700 22px var(--head);color:var(--ink)}
 .spin{width:48px;height:48px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--field);animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.tw{position:relative;display:block}
-.tw input{padding-right:34px}
-@media(max-width:360px){.tw input{padding-left:8px;padding-right:30px}.tnow{width:28px;right:2px}}
-.tnow{position:absolute;right:3px;top:calc(50% + 1.5px);transform:translateY(-50%);width:32px;height:36px;padding:0;border:0;border-radius:9px;background:none;color:var(--gras);display:grid;place-items:center}
-.tnow:active{background:var(--line)}
+.acts.edit{display:grid;grid-template-columns:1fr 1fr}
+.acts.edit .pri{grid-column:1/-1}
+.acts.edit #b-del{order:1}.acts.edit #b-cancel{order:2}
+.acts.edit #b-del,.acts.edit #b-cancel{min-height:50px}
+.cyes.ok{background:var(--field)}
 .del{background:none;border:1px solid var(--red);color:var(--red);border-radius:12px;min-height:50px;padding:0 16px;font-weight:600}
 </style>
 <dialog id="dlg">
@@ -195,18 +195,18 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
   <datalist id="l-kunde"></datalist><datalist id="l-ort"></datalist>
   <div class="sec">Zeiten</div>
   <div class="g g3">
-    <label>Abfahrt<span class="tw"><input id="f-abfahrt" inputmode="decimal" class="t" maxlength="5"><button type="button" class="tnow" data-f="abfahrt" aria-label="Jetzt eintragen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></span></label>
-    <label>Beginn<span class="tw"><input id="f-beginn" inputmode="decimal" class="t" maxlength="5"><button type="button" class="tnow" data-f="beginn" aria-label="Jetzt eintragen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></span></label>
-    <label>Ende<span class="tw"><input id="f-ende" inputmode="decimal" class="t" maxlength="5"><button type="button" class="tnow" data-f="ende" aria-label="Jetzt eintragen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></span></label>
+    <label>Abfahrt<button type="button" class="now" data-f="abfahrt">jetzt</button><input id="f-abfahrt" inputmode="decimal" class="t" maxlength="5"></label>
+    <label>Beginn<button type="button" class="now" data-f="beginn">jetzt</button><input id="f-beginn" inputmode="decimal" class="t" maxlength="5"></label>
+    <label>Ende<button type="button" class="now" data-f="ende">jetzt</button><input id="f-ende" inputmode="decimal" class="t" maxlength="5"></label>
     <label>Pause (Min)<input id="f-pause" inputmode="numeric"></label>
-    <label>Ankunft Hof<span class="tw"><input id="f-ankunft" inputmode="decimal" class="t" maxlength="5"><button type="button" class="tnow" data-f="ankunft" aria-label="Jetzt eintragen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></span></label>
-    <label>Feierabend<span class="tw"><input id="f-feierabend" inputmode="decimal" class="t" maxlength="5"><button type="button" class="tnow" data-f="feierabend" aria-label="Jetzt eintragen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></span></label>
+    <label>Ankunft Hof<button type="button" class="now" data-f="ankunft">jetzt</button><input id="f-ankunft" inputmode="decimal" class="t" maxlength="5"></label>
+    <label>Feierabend<button type="button" class="now" data-f="feierabend">jetzt</button><input id="f-feierabend" inputmode="decimal" class="t" maxlength="5"></label>
   </div>
   <div class="hint">Feierabend gilt für den ganzen Tag. Bei mehreren Einsätzen reicht er beim letzten.</div>
   <label style="margin-top:10px">Bemerkungen<textarea id="f-bem"></textarea></label>
   <div class="calc"><div><b class="num" id="c-hk">–</b>Häckselstd.</div><div><b class="num" id="c-ges">–</b>Gesamtstd. Tag</div></div>
-  <div class="acts">
-    <button class="pri" type="submit">Speichern</button>
+  <div class="acts" id="acts">
+    <button class="pri" type="submit" id="b-save">Speichern</button>
     <button class="ghost" type="button" id="b-next">Speichern + nächster Einsatz</button>
     <button class="ghost" type="button" id="b-cancel">Abbrechen</button>
     <button class="del" type="button" id="b-del" hidden>Löschen</button>
@@ -244,6 +244,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const MON = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const WT = ['So','Mo','Di','Mi','Do','Fr','Sa'];
 const LKEY = 'hk2027-daten';
+let formStart = '';
 let selMode = false, selected = new Set(), confMode = 'one', confStufe = 1;
 let jahr = CFG.jahr, items = new Map(), month = 'all', editId = null, taet = '';
 
@@ -381,7 +382,10 @@ function openForm(e, preset) {
   $('f-title').textContent = e ? 'Einsatz bearbeiten' : 'Neuer Einsatz';
   $('b-del').hidden = !e;
   $('b-next').hidden = !!e;
+  $('acts').classList.toggle('edit', !!e);
+  $('b-save').textContent = e ? 'Änderungen speichern' : 'Speichern';
   updCalc();
+  formStart = JSON.stringify(readForm()); // Stand beim Öffnen, für die Abbrechen-Nachfrage
   if (!$('dlg').open) $('dlg').showModal();
 }
 function readForm() {
@@ -539,19 +543,37 @@ $('sel-exp').onclick = async () => {
 };
 $('sel-del').onclick = () => {
   const n = selected.size; if (!n) return;
-  confMode = 'many'; confStufe = 1;
+  confMode = 'many'; confStufe = 1; $('conf-yes').classList.remove('ok');
   $('conf-q').textContent = n === 1 ? 'Einsatz wirklich löschen?' : n + ' Einsätze wirklich löschen?';
   $('conf-txt').textContent = '';
   $('conf').showModal();
 };
 $('b-add').onclick = () => openForm(null);
-$('b-x').onclick = () => $('dlg').close();
-$('b-cancel').onclick = () => $('dlg').close();
+// Abbrechen: nur nachfragen, wenn etwas geändert wurde
+function abbrechen() {
+  if (JSON.stringify(readForm()) === formStart) { $('dlg').close(); return; }
+  confMode = 'cancel';
+  $('conf-q').textContent = 'Ohne Speichern abbrechen?';
+  $('conf-txt').textContent = editId ? 'Deine Änderungen gehen verloren.' : 'Der neue Einsatz wird nicht gespeichert.';
+  $('conf-yes').classList.remove('ok');
+  $('conf').showModal();
+}
+$('b-x').onclick = abbrechen;
+$('b-cancel').onclick = abbrechen;
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
-$('frm').onsubmit = e => { e.preventDefault(); save(false); };
+$('frm').onsubmit = e => {
+  e.preventDefault();
+  if (!editId) { save(false); return; }
+  // Beim Bearbeiten erst nachfragen
+  confMode = 'save';
+  $('conf-q').textContent = 'Änderungen speichern?';
+  $('conf-txt').textContent = '';
+  $('conf-yes').classList.add('ok');
+  $('conf').showModal();
+};
 $('b-next').onclick = () => save(true);
 $('b-del').onclick = () => {
-  confMode = 'one'; $('conf-q').textContent = 'Einsatz wirklich löschen?';
+  confMode = 'one'; $('conf-q').textContent = 'Einsatz wirklich löschen?'; $('conf-yes').classList.remove('ok');
   const e = items.get(editId);
   $('conf-txt').textContent = e ? dFull(e.datum) + (e.kunde ? ' · ' + e.kunde : '') + (e.maschine !== '' && e.maschine != null ? ' · ' + machLabel(e.maschine) : '') : '';
   $('conf').showModal();
@@ -559,6 +581,8 @@ $('b-del').onclick = () => {
 $('conf-no').onclick = () => $('conf').close();
 $('conf').addEventListener('click', e => { if (e.target === $('conf')) $('conf').close(); });
 $('conf-yes').onclick = () => {
+  if (confMode === 'save') { $('conf').close(); save(false); return; }
+  if (confMode === 'cancel') { $('conf').close(); $('dlg').close(); return; }
   if (confMode === 'many' && confStufe === 1) {
     // Alles in der Ansicht ausgewählt -> zweite Sicherheitsabfrage
     const ids = [...items.values()].filter(e => e.datum && e.datum.startsWith(jahr + '-') && (month === 'all' || +e.datum.slice(5, 7) == month)).map(e => e.id);
@@ -580,10 +604,10 @@ $('conf-yes').onclick = () => {
   }
   items.delete(editId); cache(); render(); write(editId, null); $('dlg').close();
 };
-// Uhr-Knopf rechts im Zeitfeld: trägt die aktuelle Zeit ein (gerundet)
+// "jetzt" neben der Feldbeschriftung: trägt die aktuelle Zeit ein (gerundet)
 const jetzt = () => { const n = new Date(), r = CFG.jetztRunden; const m = Math.round((n.getHours() * 60 + n.getMinutes()) / r) * r % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 $('frm').addEventListener('click', e => {
-  const b = e.target.closest('.tnow'); if (!b) return;
+  const b = e.target.closest('.now'); if (!b) return;
   e.preventDefault();
   const f = $('f-' + b.dataset.f);
   if (document.activeElement === f) f.blur();
