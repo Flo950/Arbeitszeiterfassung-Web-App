@@ -19,7 +19,7 @@
 @font-face{font-family:'Barlow Semi Condensed';font-weight:500;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format('woff2')}
-:root{color-scheme:light dark;--bg:light-dark(#f6f5ef,#0f150d);--card:light-dark(#fff,#1a2317);--ink:light-dark(#17200f,#eef1e6);--mut:light-dark(#5d6656,#a3ad98);--line:light-dark(#e2e1d6,#2c3727);--field:light-dark(#24401f,#1d3318);--mais:#f4c20d;--gras:light-dark(#3f8a2e,#6cbf55);--red:light-dark(#c4271b,#ff6b5e);--gps:#a6c41f;--head:'Barlow Semi Condensed',system-ui,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#f6f5ef,#0f150d);--card:light-dark(#fff,#1a2317);--ink:light-dark(#17200f,#eef1e6);--mut:light-dark(#5d6656,#a3ad98);--line:light-dark(#e2e1d6,#2c3727);--field:light-dark(#24401f,#1d3318);--mais:#f4c20d;--gras:light-dark(#3f8a2e,#6cbf55);--red:light-dark(#c4271b,#ff6b5e);--sonst:#6b7166;--gps:#a6c41f;--head:'Barlow Semi Condensed',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
@@ -50,7 +50,7 @@ h1{font:700 34px/1.05 var(--head);margin:0}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v13">Lädt …</span></div>
+  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v15">Lädt …</span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -73,7 +73,7 @@ main{padding:14px 12px}
 .ent:active{background:light-dark(#f1f0e7,#222d1e)}
 .r1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tag{font:600 13px/1 var(--head);padding:4px 8px;border-radius:6px;background:var(--mais);color:#17200f}
-.tag.gras{background:var(--gras);color:#fff}.tag.gps{background:var(--gps);color:#17200f}
+.tag.gras{background:var(--gras);color:#fff}.tag.gps{background:var(--gps);color:#17200f}.tag.sonst{background:var(--sonst);color:#fff}
 .mach{font:600 16px/1 var(--head)}
 .r1 .hk{margin-left:auto;font:600 17px/1 var(--head)}
 .who{margin:4px 0 2px;font-weight:600}
@@ -121,6 +121,7 @@ textarea{min-height:60px;resize:vertical}
 .seg button{border:2px solid var(--line);background:var(--bg);border-radius:10px;min-height:46px;font:600 17px var(--head)}
 .seg button[aria-pressed=true][data-c=mais]{background:var(--mais);border-color:var(--mais);color:#17200f}
 .seg button[aria-pressed=true][data-c=gras]{background:var(--gras);border-color:var(--gras);color:#fff}
+.seg button[aria-pressed=true][data-c=sonst]{background:var(--sonst);border-color:var(--sonst);color:#fff}
 .seg button[aria-pressed=true][data-c=gps]{background:var(--gps);border-color:var(--gps);color:#17200f}
 .hint{font-size:13px;color:var(--mut);margin-top:3px;min-height:18px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
@@ -143,7 +144,7 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
   <div class="fh"><h3 id="f-title">Neuer Einsatz</h3><button type="button" class="x" id="b-x" aria-label="Schließen">×</button></div>
   <div class="g">
     <label class="full">Datum<input type="date" id="f-datum" required></label>
-    <div class="full"><label>Tätigkeit</label><div class="seg" id="f-taet"></div></div>
+    <div class="full"><label>Tätigkeit</label><div class="seg" id="f-taet"></div><div id="w-sonst" style="display:none"><input id="f-sonst" style="margin-top:8px" placeholder="Welche Tätigkeit?" autocapitalize="sentences"></div></div>
     <label class="full">Maschine<input id="f-maschine" inputmode="numeric"><div class="hint" id="h-maschine"></div></label>
     <label>Kunde<input id="f-kunde" list="l-kunde" autocapitalize="words"></label>
     <label>Ort<input id="f-ort" list="l-ort" autocapitalize="words"></label>
@@ -151,12 +152,12 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
   <datalist id="l-kunde"></datalist><datalist id="l-ort"></datalist>
   <div class="sec">Zeiten</div>
   <div class="g g3">
-    <label>Abfahrt<button type="button" class="now" data-f="abfahrt">jetzt</button><input id="f-abfahrt" inputmode="decimal" class="t"></label>
-    <label>Beginn<button type="button" class="now" data-f="beginn">jetzt</button><input id="f-beginn" inputmode="decimal" class="t"></label>
-    <label>Ende<button type="button" class="now" data-f="ende">jetzt</button><input id="f-ende" inputmode="decimal" class="t"></label>
+    <label>Abfahrt<button type="button" class="now" data-f="abfahrt">jetzt</button><input id="f-abfahrt" inputmode="decimal" class="t" maxlength="5"></label>
+    <label>Beginn<button type="button" class="now" data-f="beginn">jetzt</button><input id="f-beginn" inputmode="decimal" class="t" maxlength="5"></label>
+    <label>Ende<button type="button" class="now" data-f="ende">jetzt</button><input id="f-ende" inputmode="decimal" class="t" maxlength="5"></label>
     <label>Pause (Min)<input id="f-pause" inputmode="numeric"></label>
-    <label>Ankunft Hof<button type="button" class="now" data-f="ankunft">jetzt</button><input id="f-ankunft" inputmode="decimal" class="t"></label>
-    <label>Feierabend<button type="button" class="now" data-f="feierabend">jetzt</button><input id="f-feierabend" inputmode="decimal" class="t"></label>
+    <label>Ankunft Hof<button type="button" class="now" data-f="ankunft">jetzt</button><input id="f-ankunft" inputmode="decimal" class="t" maxlength="5"></label>
+    <label>Feierabend<button type="button" class="now" data-f="feierabend">jetzt</button><input id="f-feierabend" inputmode="decimal" class="t" maxlength="5"></label>
   </div>
   <div class="hint">Feierabend gilt für den ganzen Tag. Bei mehreren Einsätzen reicht er beim letzten.</div>
   <label style="margin-top:10px">Bemerkungen<textarea id="f-bem"></textarea></label>
@@ -184,7 +185,8 @@ const CFG = {
   taetigkeiten: [
     { k: 'g', text: 'Grashäckseln', c: 'gras' },
     { k: 'm', text: 'Maishäckseln', c: 'mais' },
-    { k: 'p', text: 'GPS Häckseln', c: 'gps' }
+    { k: 'p', text: 'GPS Häckseln', c: 'gps' },
+    { k: 's', text: 'Sonstiges', c: 'sonst', frei: true } // mit Eingabefeld
   ],
   maschine: n => n == 520 ? 'CHX ' + n : n <= 375 ? 'FX ' + n : 'BiG X ' + n,
   jetztRunden: 5 // Minuten, auf die "jetzt" rundet
@@ -275,7 +277,7 @@ function render() {
     const c = dayCalc(list); ges += c.ges || 0; hk += c.hk;
     return `<section class="day"><div class="dh"><div><h2>${dLabel(d)}</h2><div class="sub">${list.length > 1 ? list.length + ' Einsätze · ' : ''}Feierabend ${esc(c.feierabend) || '<span style="color:var(--red)">fehlt</span>'}${c.pause ? ' · ' + c.pause + ' Min Pause' : ''}</div></div>
       <div class="tot num${c.bad ? ' bad' : ''}"><b>${fmt(c.ges)}</b><span class="sub">${c.bad ? (c.feierabend ? 'Abfahrt fehlt' : 'unvollständig') : 'Gesamtstd.'}</span></div></div>
-      ${list.map(e => { const t = CFG.taetigkeiten.find(x => x.text === e.taetigkeit); const h = hkStd(e); return `<button class="ent" data-id="${esc(e.id)}">
+      ${list.map(e => { const t = CFG.taetigkeiten.find(x => x.text === e.taetigkeit && !x.frei) || FREI; const h = hkStd(e); return `<button class="ent" data-id="${esc(e.id)}">
         <div class="r1">${e.taetigkeit ? `<span class="tag ${t ? t.c : ''}">${esc(e.taetigkeit)}</span>` : ''}<span class="mach">${esc(machLabel(e.maschine))}</span><span class="hk num">${h == null ? '' : fmt(h) + ' Std'}</span></div>
         <div class="who">${esc(e.kunde) || '–'} <span>${e.ort ? '· ' + esc(e.ort) : ''}</span></div>
         <div class="times num">${[['Abfahrt', e.abfahrt], ['Häckseln', e.beginn || e.ende ? (e.beginn || '?') + '–' + (e.ende || '?') : ''], ['Pause', e.pause ? e.pause + ' Min' : ''], ['Ankunft', e.ankunft]].filter(x => x[1]).map(x => `<span>${x[0]} <b>${esc(x[1])}</b></span>`).join('')}</div>
@@ -294,9 +296,22 @@ function render() {
 
 /* --- Formular --- */
 const F = ['datum','maschine','kunde','ort','abfahrt','beginn','ende','pause','ankunft','feierabend','bem'];
-function setTaet(t) {
+const FREI = CFG.taetigkeiten.find(x => x.frei);
+function setTaet(t, frei) {
   taet = t;
   for (const b of $('f-taet').children) b.setAttribute('aria-pressed', b.dataset.t === t);
+  const on = !!FREI && t === FREI.text;
+  $('w-sonst').style.display = on ? '' : 'none';
+  if (frei !== undefined) $('f-sonst').value = frei;
+  if (!on) $('f-sonst').value = '';
+}
+// Gespeicherte Tätigkeit ins Formular: bekannte Knöpfe direkt, alles andere unter "Sonstiges"
+function showTaet(v) {
+  const k = CFG.taetigkeiten.find(x => x.text === v && !x.frei);
+  if (!v) setTaet('');
+  else if (k) setTaet(v);
+  else if (FREI) setTaet(FREI.text, v === FREI.text ? '' : v);
+  else setTaet(v);
 }
 function recent() { return [...items.values()].sort((a, b) => (b.created || 0) - (a.created || 0)); }
 function openForm(e, preset) {
@@ -304,7 +319,7 @@ function openForm(e, preset) {
   const r = recent()[0];
   const v = e || Object.assign({ datum: todayStr(), maschine: r ? r.maschine : '', taetigkeit: '' }, preset || {});
   for (const f of F) $('f-' + f).value = v[f] ?? '';
-  setTaet(v.taetigkeit || '');
+  showTaet(v.taetigkeit || '');
   $('f-title').textContent = e ? 'Einsatz bearbeiten' : 'Neuer Einsatz';
   $('b-del').hidden = !e;
   $('b-next').hidden = !!e;
@@ -318,7 +333,8 @@ function readForm() {
   o.pause = parsePause(o.pause);
   o.kunde = proper(o.kunde); o.ort = proper(o.ort);
   o.maschine = o.maschine === '' ? '' : (isNaN(+o.maschine) ? o.maschine : +o.maschine);
-  o.taetigkeit = taet;
+  const fr = $('f-sonst').value.trim();
+  o.taetigkeit = FREI && taet === FREI.text ? (fr ? fr.charAt(0).toUpperCase() + fr.slice(1) : FREI.text) : taet;
   return o;
 }
 function updCalc() {
@@ -414,7 +430,7 @@ $('b-copy').onclick = async () => {
 
 /* --- Ereignisse --- */
 $('f-taet').innerHTML = CFG.taetigkeiten.map(t => `<button type="button" data-t="${esc(t.text)}" data-c="${t.c}" aria-pressed="false">${esc(t.text)}</button>`).join('');
-$('f-taet').onclick = e => { const b = e.target.closest('button'); if (b) { setTaet(b.dataset.t === taet ? '' : b.dataset.t); updCalc(); } };
+$('f-taet').onclick = e => { const b = e.target.closest('button'); if (b) { setTaet(b.dataset.t === taet ? '' : b.dataset.t); if (FREI && taet === FREI.text) $('f-sonst').focus(); updCalc(); } };
 $('yrs').onclick = e => { const b = e.target.closest('button'); if (b) { jahr = +b.dataset.y; month = 'all'; render(); } };
 $('months').onclick = e => { const b = e.target.closest('button'); if (b) { month = b.dataset.m; render(); } };
 $('list').onclick = e => { const b = e.target.closest('.ent'); if (b) openForm(items.get(b.dataset.id)); };
@@ -441,7 +457,22 @@ document.querySelectorAll('.now').forEach(b => b.onclick = () => {
   $('f-' + b.dataset.f).value = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   updCalc();
 });
-$('frm').addEventListener('input', updCalc);
+// Uhrzeit: Komma (oder Punkt) wird sofort zum Doppelpunkt (6,30 -> 6:30).
+// Ohne Komma kommt der Doppelpunkt automatisch (630 -> 6:30, 1215 -> 12:15).
+$('frm').addEventListener('input', e => {
+  const t = e.target;
+  if (t.classList && t.classList.contains('t')) {
+    const v = t.value.replace(/[,.\s]/g, ':');
+    if (v.includes(':')) {
+      const [h, m = ''] = v.split(':');
+      t.value = h.replace(/\D/g, '').slice(0, 2) + ':' + m.replace(/\D/g, '').slice(0, 2);
+    } else {
+      const d = v.replace(/\D/g, '').slice(0, 4);
+      t.value = d.length > 2 ? d.slice(0, d.length - 2) + ':' + d.slice(-2) : d;
+    }
+  }
+  updCalc();
+});
 $('frm').addEventListener('focusout', e => {
   const t = e.target;
   if (t.classList.contains('t') && t.value) { const p = parseTime(t.value); t.value = p === null ? t.value : p; t.style.borderColor = p === null ? 'var(--red)' : ''; }
