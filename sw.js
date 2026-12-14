@@ -1,5 +1,5 @@
 // Version erhöhen, wenn die App geändert wird.
-const VERSION = 'haeckseln-v21';
+const VERSION = 'haeckseln-v22';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2',

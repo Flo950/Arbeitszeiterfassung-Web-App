@@ -50,7 +50,7 @@ h1{font:700 34px/1.05 var(--head);margin:0}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v21"></span></div>
+  <div class="top"><h1 id="h1">Häckseln 2027</h1><span class="yrs" id="yrs"></span><span id="sync" title="v22"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -195,7 +195,8 @@ const CFG = {
     { k: 's', text: 'Sonstiges', c: 'sonst', frei: true } // mit Eingabefeld
   ],
   maschine: n => n == 520 ? 'CHX ' + n : n <= 375 ? 'FX ' + n : 'BiG X ' + n,
-  jetztRunden: 5 // Minuten, auf die "jetzt" rundet
+  jetztRunden: 5, // Minuten, auf die "jetzt" rundet
+  zeitenInListe: false // true = Abfahrt, Häckseln von–bis, Pause, Ankunft in der Liste zeigen
 };
 /* ========================================== */
 
@@ -286,7 +287,7 @@ function render() {
       ${list.map(e => { const t = CFG.taetigkeiten.find(x => x.text === e.taetigkeit && !x.frei) || FREI; const h = hkStd(e); return `<button class="ent" data-id="${esc(e.id)}">
         <div class="r1">${e.taetigkeit ? `<span class="tag ${t ? t.c : ''}">${esc(e.taetigkeit)}</span>` : ''}<span class="mach">${esc(machLabel(e.maschine))}</span><span class="hk num">${h == null ? '' : fmt(h) + ' Std'}</span></div>
         <div class="who">${esc(e.kunde) || '–'} <span>${e.ort ? '· ' + esc(e.ort) : ''}</span></div>
-        <div class="times num">${[['Abfahrt', e.abfahrt], ['Häckseln', e.beginn || e.ende ? (e.beginn || '?') + '–' + (e.ende || '?') : ''], ['Pause', e.pause ? e.pause + ' Min' : ''], ['Ankunft', e.ankunft]].filter(x => x[1]).map(x => `<span>${x[0]} <b>${esc(x[1])}</b></span>`).join('')}</div>
+        ${CFG.zeitenInListe ? `<div class="times num">${[['Abfahrt', e.abfahrt], ['Häckseln', e.beginn || e.ende ? (e.beginn || '?') + '–' + (e.ende || '?') : ''], ['Pause', e.pause ? e.pause + ' Min' : ''], ['Ankunft', e.ankunft]].filter(x => x[1]).map(x => `<span>${x[0]} <b>${esc(x[1])}</b></span>`).join('')}</div>` : ''}
         ${e.bem ? `<div class="bem">${esc(e.bem)}</div>` : ''}</button>`; }).join('')}</section>`;
   }).join('');
   $('list').innerHTML = html || `<div class="empty"><b>${month === 'all' ? 'Noch keine Einsätze' : 'Keine Einsätze im ' + MON[month - 1]}</b>Tippe unten auf „+ Einsatz“.</div>`;
