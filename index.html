@@ -64,7 +64,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v55"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v57"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -252,9 +252,9 @@ dialog.mpick{width:min(270px,calc(100% - 24px))}
 <div id="toast" class="toast" role="status" hidden></div>
 <dialog id="sdlg" class="ypick mpick" aria-label="Auswahl teilen">
   <div class="yph" id="s-head">Auswahl teilen</div>
-  <button class="mrow" type="button" id="s-msg">Als Nachricht<small>Lesbarer Text, z. B. für WhatsApp oder Mail</small></button>
-  <button class="mrow" type="button" id="s-txt">Für Excel exportieren<small>Datei zum Einfügen in die Liste</small></button>
-  <button class="mrow" type="button" id="s-copy">In Zwischenablage kopieren<small>Zum Einfügen in die Excel-Liste</small></button>
+  <button class="mrow" type="button" id="s-txt">Als Textdatei exportieren</button>
+  <button class="mrow" type="button" id="s-msg">Als Nachricht senden</button>
+  <button class="mrow" type="button" id="s-copy">In Zwischenablage kopieren</button>
 </dialog>
 <dialog id="ydlg" class="ypick" aria-label="Jahr wählen"><div class="yph">Jahr wählen</div><div id="ylist"></div></dialog>
 <dialog id="conf" class="conf">
@@ -614,6 +614,15 @@ const mitAuswahl = async fn => {
 };
 $('s-txt').onclick = () => mitAuswahl(() => $('b-csv').onclick());
 $('s-copy').onclick = () => mitAuswahl(() => $('b-copy').onclick());
+$('s-msg').onclick = async () => {
+  $('sdlg').close();
+  const text = nachricht(new Set(selected));
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+  } catch (err) { if (err && err.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); flash('Text kopiert – in die Nachricht einfügen.'); }
+  catch { flash('Teilen hier nicht möglich.'); }
+};
 // Lesbarer Text für Nachrichten
 function nachricht(ids) {
   const sel = [...items.values()].filter(e => ids.has(e.id) && e.datum);
@@ -633,15 +642,7 @@ function nachricht(ids) {
   if (sel.length > 1) out.push('Summe: ' + fmt(sum) + ' Std');
   return out.join('\n').trim();
 }
-$('s-msg').onclick = async () => {
-  $('sdlg').close();
-  const text = nachricht(new Set(selected));
-  try {
-    if (navigator.share) { await navigator.share({ text }); return; }
-  } catch (err) { if (err && err.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(text); flash('Text kopiert – in die Nachricht einfügen.'); }
-  catch { flash('Teilen hier nicht möglich.'); }
-};
+
 $('sel-del').onclick = () => {
   const n = selected.size; if (!n) return;
   confMode = 'many'; confStufe = 1; $('conf-yes').classList.remove('ok');
