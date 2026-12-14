@@ -63,7 +63,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v38"></span></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v41"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -175,10 +175,10 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
 .busy b{font:700 22px var(--head);color:var(--ink)}
 .spin{width:48px;height:48px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--field);animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.kbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--field);box-shadow:0 -4px 14px #0004}
+.kbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:flex-end;align-items:center;padding:6px 8px;background:light-dark(#d1d4d9,#2b2b2e);border-top:.5px solid light-dark(#0000001a,#ffffff14)}
 .kbar[hidden]{display:none}
-#kb-done{background:none;border:2px solid #ffffff80;border-radius:22px;color:#fff;font:600 18px var(--head);min-height:44px;padding:0 16px}
-#kb-now{background:var(--mais);color:#17200f;border:0;border-radius:22px;font:700 20px var(--head);min-height:44px;padding:0 22px;box-shadow:0 2px 6px #0003}
+#kb-now{display:inline-flex;align-items:center;gap:6px;background:light-dark(#fff,#636366);color:light-dark(#000,#fff);border:0;border-radius:999px;font:500 17px -apple-system,system-ui,sans-serif;min-height:40px;padding:0 16px;box-shadow:0 1px 2px #0000002e}
+#kb-now:active{background:light-dark(#e5e5ea,#7c7c80)}
 .del{background:none;border:1px solid var(--red);color:var(--red);border-radius:12px;min-height:50px;padding:0 16px;font-weight:600}
 </style>
 <dialog id="dlg">
@@ -211,7 +211,7 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
     <button class="del" type="button" id="b-del" hidden>Löschen</button>
   </div>
 </form>
-<div id="kbar" class="kbar" hidden><button type="button" id="kb-done">Fertig</button><button type="button" id="kb-now">Jetzt</button></div>
+<div id="kbar" class="kbar" hidden><button type="button" id="kb-now">Jetzt</button></div>
 <div id="busy" class="busy" hidden><div class="spin"></div><b>Gespeichert</b><span id="busy-sub">Nächster Einsatz …</span></div>
 </dialog>
 <dialog id="ydlg" class="ypick" aria-label="Jahr wählen"><div class="yph">Jahr wählen</div><div id="ylist"></div></dialog>
@@ -580,22 +580,27 @@ $('conf-yes').onclick = () => {
   }
   items.delete(editId); cache(); render(); write(editId, null); $('dlg').close();
 };
-// Leiste über dem Zahlenblock: "Fertig" links, "Jetzt" rechts abseits
+// Leiste über dem Zahlenblock mit "Jetzt" rechts
 let kbField = null;
 const jetzt = () => { const n = new Date(), r = CFG.jetztRunden; const m = Math.round((n.getHours() * 60 + n.getMinutes()) / r) * r % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+// Solange die Leiste sichtbar ist, jedes Bild neu an den Zahlenblock setzen (auch beim Weiterschalten mit den Pfeilen)
+const folgen = () => { if ($('kbar').hidden) return; placeBar(); requestAnimationFrame(folgen); };
 const placeBar = () => { const v = window.visualViewport; $('kbar').style.bottom = (v ? Math.max(0, innerHeight - v.height - v.offsetTop) : 0) + 'px'; };
 if (window.visualViewport) { visualViewport.addEventListener('resize', placeBar); visualViewport.addEventListener('scroll', placeBar); }
 $('frm').addEventListener('focusin', e => {
   const t = e.target;
-  if (t.classList && t.classList.contains('t')) { kbField = t; $('kb-now').textContent = 'Jetzt ' + jetzt(); $('kbar').hidden = false; placeBar(); }
+  if (t.classList && t.classList.contains('t')) {
+    kbField = t; $('kb-now').textContent = 'Jetzt ' + jetzt();
+    const war = $('kbar').hidden; $('kbar').hidden = false; placeBar();
+    if (war) requestAnimationFrame(folgen);
+  }
 });
 $('frm').addEventListener('focusout', () => setTimeout(() => {
   const a = document.activeElement;
   if (!(a && a.classList && a.classList.contains('t'))) $('kbar').hidden = true;
 }, 0));
-for (const id of ['kb-now', 'kb-done']) $(id).addEventListener('pointerdown', e => e.preventDefault()); // Fokus behalten
+$('kb-now').addEventListener('pointerdown', e => e.preventDefault()); // Fokus behalten
 $('kb-now').onclick = () => { if (!kbField) return; kbField.value = jetzt(); kbField.style.borderColor = ''; updCalc(); kbField.blur(); };
-$('kb-done').onclick = () => { if (kbField) kbField.blur(); };
 
 // Uhrzeit: Komma (oder Punkt) wird sofort zum Doppelpunkt (6,30 -> 6:30).
 // Ohne Komma kommt der Doppelpunkt automatisch (630 -> 6:30, 1215 -> 12:15).
