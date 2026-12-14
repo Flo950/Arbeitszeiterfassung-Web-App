@@ -63,7 +63,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v46"></span></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v50"></span></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -180,11 +180,24 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
 .acts.edit #b-del{order:1}.acts.edit #b-cancel{order:2}
 .acts.edit #b-del,.acts.edit #b-cancel{min-height:50px}
 .cyes.ok{background:var(--field)}
+.fhb{display:flex;gap:8px}
+.nb{position:relative;display:grid;place-items:center;color:var(--ink)}
+.ndot{position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;background:var(--mais);border:2px solid var(--card)}
+.ndot[hidden]{display:none}
+.npanel{position:fixed;inset:0;z-index:12;display:flex;justify-content:center;align-items:flex-start;padding:calc(56px + env(safe-area-inset-top)) 12px 12px;background:#0006}
+.npanel[hidden]{display:none}
+.nin{width:min(560px,100%);background:var(--card);border-radius:16px;padding:16px;box-shadow:0 18px 50px #0006;animation:ypop .16s ease-out}
+.nh b{display:block;font:700 22px var(--head);margin-bottom:8px}
+.nh span{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+#f-notiz{min-height:150px;font-size:16px}
+#n-ok{width:100%;margin-top:12px}
+.nic{margin-left:auto;color:var(--mut);display:inline-grid}
+@keyframes ypop{from{opacity:0;transform:scale(.94) translateY(-6px)}}
 .del{background:none;border:1px solid var(--red);color:var(--red);border-radius:12px;min-height:50px;padding:0 16px;font-weight:600}
 </style>
 <dialog id="dlg">
 <form id="frm" autocomplete="off">
-  <div class="fh"><h3 id="f-title">Neuer Einsatz</h3><button type="button" class="x" id="b-x" aria-label="Schließen">×</button></div>
+  <div class="fh"><h3 id="f-title">Neuer Einsatz</h3><div class="fhb"><button type="button" class="x nb" id="b-note" aria-label="Notiz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg><span class="ndot" id="ndot" hidden></span></button><button type="button" class="x" id="b-x" aria-label="Schließen">×</button></div></div>
   <div class="g">
     <label class="full">Datum<input type="date" id="f-datum" required></label>
     <div class="full"><label>Tätigkeit</label><div class="seg" id="f-taet"></div><div id="w-sonst" style="display:none"><input id="f-sonst" style="margin-top:8px" placeholder="Welche Tätigkeit?" autocapitalize="sentences"></div></div>
@@ -193,7 +206,7 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
     <label>Ort<input id="f-ort" list="l-ort" autocapitalize="words"></label>
   </div>
   <datalist id="l-kunde"></datalist><datalist id="l-ort"></datalist>
-  <div class="sec">Zeiten</div>
+  <div style="height:14px"></div>
   <div class="g g3">
     <label>Abfahrt<button type="button" class="now" data-f="abfahrt">jetzt</button><input id="f-abfahrt" inputmode="decimal" class="t" maxlength="5"></label>
     <label>Beginn<button type="button" class="now" data-f="beginn">jetzt</button><input id="f-beginn" inputmode="decimal" class="t" maxlength="5"></label>
@@ -212,7 +225,12 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
     <button class="del" type="button" id="b-del" hidden>Löschen</button>
   </div>
 </form>
-<div id="busy" class="busy" hidden><div class="spin"></div><b>Gespeichert</b><span id="busy-sub">Nächster Einsatz …</span></div>
+<div id="npanel" class="npanel" hidden><div class="nin">
+  <div class="nh"><b>Notiz</b></div>
+  <textarea id="f-notiz" rows="6"></textarea>
+  <button type="button" class="pri" id="n-ok">Fertig</button>
+</div></div>
+<div id="busy" class="busy" hidden><div class="spin"></div><b>Speichern …</b><span id="busy-sub">Nächster Einsatz …</span></div>
 </dialog>
 <dialog id="ydlg" class="ypick" aria-label="Jahr wählen"><div class="yph">Jahr wählen</div><div id="ylist"></div></dialog>
 <dialog id="conf" class="conf">
@@ -328,7 +346,7 @@ function render() {
     return `<section class="day"><div class="dh"><div><h2>${dLabel(d)}</h2><div class="sub">${list.length === 1 ? '1 Einsatz' : list.length + ' Einsätze'}</div></div>
       <div class="tot num${c.bad ? ' bad' : ''}"><b>${fmt(c.ges)}</b><span class="sub">${c.bad ? (c.feierabend ? 'Abfahrt fehlt' : 'unvollständig') : 'Gesamtstd.'}</span></div></div>
       ${list.map(e => { const t = CFG.taetigkeiten.find(x => x.text === e.taetigkeit && !x.frei) || FREI; const h = hkStd(e); return `<button class="ent" data-id="${esc(e.id)}"><span class="chk${selected.has(e.id) ? ' on' : ''}"></span>
-        <div class="r1">${e.taetigkeit ? `<span class="tag ${t ? t.c : ''}">${esc(e.taetigkeit)}</span>` : ''}<span class="mach">${esc(machLabel(e.maschine))}</span></div>
+        <div class="r1">${e.taetigkeit ? `<span class="tag ${t ? t.c : ''}">${esc(e.taetigkeit)}</span>` : ''}<span class="mach">${esc(machLabel(e.maschine))}</span>${e.notiz ? '<span class="nic" title="Notiz"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg></span>' : ''}</div>
         <div class="who">${esc(e.kunde) || '–'} <span>${e.ort ? '· ' + esc(e.ort) : ''}</span></div>
         ${CFG.zeitenInListe ? `<div class="times num">${[['Abfahrt', e.abfahrt], ['Häckseln', e.beginn || e.ende ? (e.beginn || '?') + '–' + (e.ende || '?') : ''], ['Pause', e.pause ? e.pause + ' Min' : ''], ['Ankunft', e.ankunft]].filter(x => x[1]).map(x => `<span>${x[0]} <b>${esc(x[1])}</b></span>`).join('')}</div>` : ''}
         ${e.bem ? `<div class="bem">${esc(e.bem)}</div>` : ''}</button>`; }).join('')}</section>`;
@@ -354,7 +372,7 @@ function render() {
 }
 
 /* --- Formular --- */
-const F = ['datum','maschine','kunde','ort','abfahrt','beginn','ende','pause','ankunft','feierabend','bem'];
+const F = ['datum','maschine','kunde','ort','abfahrt','beginn','ende','pause','ankunft','feierabend','bem','notiz'];
 const FREI = CFG.taetigkeiten.find(x => x.frei);
 function setTaet(t, frei) {
   taet = t;
@@ -385,6 +403,7 @@ function openForm(e, preset) {
   $('acts').classList.toggle('edit', !!e);
   $('b-save').textContent = e ? 'Änderungen speichern' : 'Speichern';
   updCalc();
+  $('ndot').hidden = !$('f-notiz').value.trim(); $('npanel').hidden = true;
   formStart = JSON.stringify(readForm()); // Stand beim Öffnen, für die Abbrechen-Nachfrage
   if (!$('dlg').open) $('dlg').showModal();
 }
@@ -559,6 +578,10 @@ function abbrechen() {
   $('conf').showModal();
 }
 $('b-x').onclick = abbrechen;
+// Notiz: Notizblock oben rechts im Formular
+$('b-note').onclick = () => { $('npanel').hidden = false; $('f-notiz').focus(); };
+$('n-ok').onclick = () => { $('npanel').hidden = true; $('ndot').hidden = !$('f-notiz').value.trim(); };
+$('npanel').addEventListener('click', e => { if (e.target === $('npanel')) $('n-ok').onclick(); });
 $('b-cancel').onclick = abbrechen;
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 $('frm').onsubmit = e => {
