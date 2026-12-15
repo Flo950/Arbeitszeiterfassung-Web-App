@@ -64,7 +64,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v57"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v63"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -124,6 +124,7 @@ main{padding:14px 12px}
 <main class="wrap">
   <div class="ltools" id="ltools" hidden><button class="lnk" id="b-sel" type="button">Auswählen</button></div>
   <div id="list"></div>
+  <p class="foot">© Schmid Florian, 12/2026<br>v1.0</p>
 </main>
 <button class="fab" id="b-add">+ Einsatz</button>
 <div class="selbar" id="selbar" hidden><button class="lnk" id="sel-all" type="button">Alle auswählen</button><span id="sel-n">0 ausgewählt</span><span class="selact"><button class="trash shr" id="sel-exp" type="button" aria-label="Ausgewählte für Excel exportieren" disabled><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></button><button class="trash" id="sel-del" type="button" aria-label="Ausgewählte löschen" disabled><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></span></div>
@@ -202,6 +203,9 @@ dialog.mpick{width:min(270px,calc(100% - 24px))}
 .minfo:empty{display:none}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);background:#17200f;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;box-shadow:0 8px 24px #0004}
 .toast[hidden]{display:none}
+body{min-height:100dvh;display:flex;flex-direction:column}
+body>main{flex:1;display:flex;flex-direction:column;width:100%}
+.foot{text-align:center;font-size:12px;color:var(--mut);opacity:.7;margin:28px 0 0;margin-top:auto;padding-top:28px}
 .del{background:none;border:1px solid var(--red);color:var(--red);border-radius:12px;min-height:50px;padding:0 16px;font-weight:600}
 </style>
 <dialog id="dlg">
@@ -354,7 +358,7 @@ function render() {
   const years = [...new Set([CFG.jahr, ...all.map(e => +e.datum.slice(0, 4))])].sort();
   const ys = [...new Set([...years, jahr, new Date().getFullYear(), new Date().getFullYear() + 1])].sort();
   const tage = y => new Set(all.filter(e => e.datum.startsWith(y + '-')).map(e => e.datum)).size;
-  $('ylist').innerHTML = ys.slice().reverse().map(y => { const n = tage(y); return `<button class="yrow" type="button" data-y="${y}" aria-current="${y === jahr}">${y}<small>${n ? n + (n === 1 ? ' Einsatztag' : ' Einsatztage') : 'keine Einsätze'}</small></button>`; }).join('');
+  $('ylist').innerHTML = ys.map(y => { const n = tage(y); return `<button class="yrow" type="button" data-y="${y}" aria-current="${y === jahr}">${y}<small>${n ? n + (n === 1 ? ' Einsatztag' : ' Einsatztage') : 'keine Einsätze'}</small></button>`; }).join('');
   $('yr').textContent = jahr;
   const yr = all.filter(e => e.datum.startsWith(jahr + '-'));
   const counts = Array(12).fill(0);
@@ -430,7 +434,7 @@ function openForm(e, preset) {
   updCalc();
   $('ndot').hidden = !$('f-notiz').value.trim(); $('npanel').hidden = true;
   formStart = JSON.stringify(readForm()); // Stand beim Öffnen, für die Abbrechen-Nachfrage
-  if (!$('dlg').open) $('dlg').showModal();
+  if (!$('dlg').open) $('dlg').showModal(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
 function readForm() {
   const o = {};
@@ -550,7 +554,7 @@ $('f-taet').onclick = e => { const b = e.target.closest('button'); if (b) { setT
 const lockScroll = on => { for (const el of [document.documentElement, document.body]) el.style.overflow = on ? 'hidden' : ''; };
 $('ybtn').onclick = () => {
   lockScroll(true);
-  const d = $('ydlg'); d.style.margin = '0'; d.style.visibility = 'hidden'; d.showModal();
+  const d = $('ydlg'); d.style.margin = '0'; d.style.visibility = 'hidden'; d.showModal(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   // Fenster direkt unter die Jahreszahl setzen, rechtsbündig mit ihr
   const r = $('ybtn').getBoundingClientRect(), w = d.offsetWidth;
   const left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12));
@@ -564,7 +568,7 @@ $('ydlg').addEventListener('wheel', e => { if (e.target === $('ydlg')) e.prevent
 // Menü (drei Punkte oben rechts)
 $('mbtn').onclick = () => {
   lockScroll(true);
-  const d = $('mdlg'); d.style.margin = '0'; d.style.visibility = 'hidden'; d.showModal();
+  const d = $('mdlg'); d.style.margin = '0'; d.style.visibility = 'hidden'; d.showModal(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const r = $('mbtn').getBoundingClientRect(), w = d.offsetWidth;
   const left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12));
   d.style.margin = Math.round(r.bottom + 8) + 'px auto auto ' + Math.round(left) + 'px';
@@ -599,7 +603,7 @@ $('sel-exp').onclick = () => {
   if (!selected.size) return;
   $('s-head').textContent = selected.size === 1 ? '1 Einsatz teilen' : selected.size + ' Einsätze teilen';
   lockScroll(true);
-  const d = $('sdlg'); d.style.margin = '0'; d.style.visibility = 'hidden'; d.showModal();
+  const d = $('sdlg'); d.style.margin = '0'; d.style.visibility = 'hidden'; d.showModal(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const r = $('sel-exp').getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
   const left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12));
   d.style.margin = Math.max(12, Math.round(r.top - h - 10)) + 'px auto auto ' + Math.round(left) + 'px';
@@ -648,7 +652,7 @@ $('sel-del').onclick = () => {
   confMode = 'many'; confStufe = 1; $('conf-yes').classList.remove('ok');
   $('conf-q').textContent = n === 1 ? 'Einsatz wirklich löschen?' : n + ' Einsätze wirklich löschen?';
   $('conf-txt').textContent = '';
-  $('conf').showModal();
+  $('conf').showModal(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 };
 $('b-add').onclick = () => openForm(null);
 // Abbrechen: nur nachfragen, wenn etwas geändert wurde
@@ -658,7 +662,7 @@ function abbrechen() {
   $('conf-q').textContent = 'Ohne Speichern abbrechen?';
   $('conf-txt').textContent = editId ? 'Deine Änderungen gehen verloren.' : 'Der neue Einsatz wird nicht gespeichert.';
   $('conf-yes').classList.remove('ok');
-  $('conf').showModal();
+  $('conf').showModal(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
 $('b-x').onclick = abbrechen;
 // Notiz: Notizblock oben rechts im Formular
@@ -675,14 +679,14 @@ $('frm').onsubmit = e => {
   $('conf-q').textContent = 'Änderungen speichern?';
   $('conf-txt').textContent = '';
   $('conf-yes').classList.add('ok');
-  $('conf').showModal();
+  $('conf').showModal(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 };
 $('b-next').onclick = () => save(true);
 $('b-del').onclick = () => {
   confMode = 'one'; $('conf-q').textContent = 'Einsatz wirklich löschen?'; $('conf-yes').classList.remove('ok');
   const e = items.get(editId);
   $('conf-txt').textContent = e ? dFull(e.datum) + (e.kunde ? ' · ' + e.kunde : '') + (e.maschine !== '' && e.maschine != null ? ' · ' + machLabel(e.maschine) : '') : '';
-  $('conf').showModal();
+  $('conf').showModal(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 };
 $('conf-no').onclick = () => $('conf').close();
 $('conf').addEventListener('click', e => { if (e.target === $('conf')) $('conf').close(); });
