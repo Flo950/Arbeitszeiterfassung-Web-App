@@ -103,7 +103,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><button class="back" type="button" data-go="start" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v78"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
+  <div class="top"><button class="back" type="button" data-go="start" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v79"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -248,6 +248,11 @@ dialog.mpick{width:min(270px,calc(100% - 24px))}
 body{min-height:100dvh;display:flex;flex-direction:column}
 body>main{flex:1;display:flex;flex-direction:column;width:100%}
 .foot{text-align:center;font-size:10.5px;line-height:1.45;color:var(--mut);opacity:.7;margin:auto 0 0;padding:16px 0 max(4px,calc(env(safe-area-inset-bottom) - 10px))}
+.mw{position:relative;display:block}
+.mw input{padding-right:48px}
+.kbd{position:absolute;right:4px;top:calc(50% + 1.5px);transform:translateY(-50%);width:40px;height:38px;padding:0;border:0;border-radius:9px;background:none;color:var(--mut);display:grid;place-items:center}
+.kbd[aria-pressed=true]{background:var(--field);color:#fff}
+.kbd:active{background:var(--line)}
 .del{background:none;border:1px solid var(--red);color:var(--red);border-radius:12px;min-height:50px;padding:0 16px;font-weight:600}
 </style>
 <dialog id="dlg">
@@ -256,7 +261,7 @@ body>main{flex:1;display:flex;flex-direction:column;width:100%}
   <div class="g">
     <label class="full">Datum<input type="date" id="f-datum" required></label>
     <div class="full"><label>Tätigkeit</label><div class="seg" id="f-taet"></div><div id="w-sonst" style="display:none"><input id="f-sonst" style="margin-top:8px" placeholder="Welche Tätigkeit?" autocapitalize="sentences"></div></div>
-    <label class="full">Maschine<input id="f-maschine" inputmode="numeric"><div class="hint" id="h-maschine"></div></label>
+    <label class="full">Maschine<span class="mw"><input id="f-maschine" inputmode="numeric"><button type="button" class="kbd" id="b-kbd" aria-label="Tastatur mit Buchstaben" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 13.5h.01M18 13.5h.01M8.5 14h7"/></svg></button></span><div class="hint" id="h-maschine"></div></label>
     <label>Kunde<input id="f-kunde" list="l-kunde" autocapitalize="words"></label>
     <label>Ort<input id="f-ort" list="l-ort" autocapitalize="words"></label>
   </div>
@@ -468,6 +473,8 @@ function openForm(e, preset) {
   const v = e || Object.assign({ datum: todayStr(), maschine: '', taetigkeit: '' }, preset || {});
   for (const f of F) $('f-' + f).value = v[f] ?? '';
   showTaet(v.taetigkeit || '');
+  // Maschine: Ziffernblock, außer der gespeicherte Name enthält Buchstaben
+  setKbd(v.maschine !== '' && v.maschine != null && isNaN(+v.maschine));
   $('f-title').textContent = e ? 'Einsatz bearbeiten' : 'Neuer Einsatz';
   $('b-del').hidden = !e;
   $('b-next').hidden = !!e;
@@ -726,6 +733,15 @@ function abbrechen() {
   $('conf').showModal(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
 $('b-x').onclick = abbrechen;
+// Tastatur-Symbol im Feld Maschine: zwischen Ziffernblock und normaler Tastatur wechseln
+function setKbd(text) { $('f-maschine').inputMode = text ? 'text' : 'numeric'; $('b-kbd').setAttribute('aria-pressed', text); }
+$('b-kbd').addEventListener('pointerdown', e => e.preventDefault());
+$('b-kbd').onclick = e => {
+  e.preventDefault();
+  const f = $('f-maschine');
+  setKbd(f.inputMode !== 'text');
+  f.blur(); f.focus(); // damit das iPhone die Tastatur wechselt
+};
 // Notiz: Notizblock oben rechts im Formular
 $('b-note').onclick = () => { $('npanel').hidden = false; $('f-notiz').focus(); };
 $('n-ok').onclick = () => { $('npanel').hidden = true; $('ndot').hidden = !$('f-notiz').value.trim(); };
