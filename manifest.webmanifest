@@ -1,6 +1,6 @@
 {
-  "name": "Häckseln 2027",
-  "short_name": "Häckseln",
+  "name": "Arbeitszeiten",
+  "short_name": "Arbeitszeiten",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
