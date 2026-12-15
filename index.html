@@ -22,7 +22,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f6f5ef,#0f150d);--card:light-dark(#fff,#1a2317);--ink:light-dark(#17200f,#eef1e6);--mut:light-dark(#5d6656,#a3ad98);--line:light-dark(#e2e1d6,#2c3727);--field:light-dark(#24401f,#1d3318);--mais:#f4c20d;--gras:light-dark(#3f8a2e,#6cbf55);--red:light-dark(#c4271b,#ff6b5e);--sonst:#6b7166;--gps:#a6c41f;--head:'Barlow Semi Condensed',system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mais);outline-offset:2px}
@@ -30,12 +30,51 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="view-start">
+<style>
+#start{display:none;flex:1;flex-direction:column;background:var(--field);color:#f4f1e2;padding:calc(24px + env(safe-area-inset-top)) 20px 0}
+body.view-start #start{display:flex}
+body.view-start{padding-bottom:0;background:var(--field)}
+body.view-start>header,body.view-start>main,body.view-start>.fab,body.view-sonst>header,body.view-sonst>main,body.view-sonst>.fab{display:none!important}
+.tiles{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;width:100%;max-width:440px;margin:0 auto}
+.tile{display:flex;align-items:center;justify-content:center;min-height:130px;border:0;border-radius:22px;font:700 30px/1.1 var(--head);box-shadow:0 10px 28px #0004}
+.tile{transition:transform .1s,background .12s}
+.tile:active{transform:scale(.98)}
+.t1,.t2{background:#f4f1e2;color:#17200f;transition:background .12s}
+.tile:active,.tile.on{background:var(--mais)}
+#start .foot{color:#f4f1e2;opacity:.55}
+#sonst{display:none;flex:1;flex-direction:column}
+body.view-sonst #sonst{display:flex}
+.shead{background:var(--field);color:#f4f1e2;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;display:flex;align-items:center;gap:10px}
+.shead h1{font:700 30px/1.1 var(--head);margin:0}
+.sbody{flex:1;padding:24px 16px;color:var(--mut);text-align:center}
+.back{width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff40;border-radius:12px;background:none;color:#f4f1e2;flex:none}
+.back:active{background:#ffffff1a}
+.vbusy{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg)}
+.vbusy[hidden]{display:none}
+</style>
+<section id="start" aria-label="Start">
+  <div class="tiles">
+    <button class="tile t1" type="button" data-go="haeck">Häckselaufträge</button>
+    <button class="tile t2" type="button" data-go="sonst">Sonstiges</button>
+  </div>
+  <p class="foot">© Schmid Florian, 12/2026<br>v1.0</p>
+</section>
+<section id="sonst" aria-label="Sonstiges">
+  <div class="shead"><button class="back" type="button" data-go="start" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Sonstiges</h1></div>
+  <div class="sbody">Hier ist noch nichts.</div>
+  <p class="foot">© Schmid Florian, 12/2026<br>v1.0</p>
+</section>
+<div id="vbusy" class="vbusy" hidden><div class="spin"></div></div>
 
 <style>
 header{background:var(--field);color:#f4f1e2;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 .wrap{max-width:760px;margin:0 auto}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:2px 10px}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:2px 10px}
+.top .back{grid-column:1;grid-row:1;width:30px;height:40px;margin:-2px -4px 0 -8px;border:0}
+.top{column-gap:8px}
+@media(max-width:385px){.top h1{font-size:27px}}
+.top h1{grid-column:2;grid-row:1}
 h1{font:700 30px/1.1 var(--head);margin:0}
 h1 .ysel{font:inherit;}
 .ysel{display:inline-flex;align-items:baseline;gap:4px;padding:0;background:none;border:0;border-bottom:2px dotted #f4c20d80;color:var(--mais);cursor:pointer}
@@ -64,7 +103,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v64"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
+  <div class="top"><button class="back" type="button" data-go="start" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v69"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -74,7 +113,8 @@ dialog.ypick::backdrop{background:#0003}
 </div></header>
 
 <style>
-main{padding:14px 12px}
+main{padding:14px 12px 0}
+#list{margin-bottom:90px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
 .dh h2{font:600 20px/1.1 var(--head);margin:0}
@@ -101,7 +141,9 @@ main{padding:14px 12px}
 .ghost{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
 .exh{text-align:center;font-size:13px;color:var(--mut);margin:0 0 6px}
 #note{text-align:center;font-size:13px;color:var(--mut);min-height:20px}
-.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));background:var(--mais);color:#17200f;border:0;border-radius:30px;padding:15px 24px;font:700 19px/1 var(--head);box-shadow:0 6px 20px #0004;min-height:54px}
+.fab{position:fixed;right:16px;bottom:calc(50px + env(safe-area-inset-bottom));background:var(--mais);color:#17200f;border:0;border-radius:30px;padding:15px 24px;font:700 19px/1 var(--head);box-shadow:0 6px 20px #0004;min-height:54px}
+.fab{transition:transform .1s}
+.fab:active{transform:scale(.94)}
 </style>
 <style>
 .ltools{display:flex;justify-content:flex-end;margin:-6px 2px 4px}
@@ -191,7 +233,7 @@ dialog.conf{margin:auto;width:min(340px,calc(100% - 40px));border-radius:16px;pa
 #n-ok{width:100%;margin-top:12px}
 .nic{margin-left:auto;color:var(--mut);display:inline-grid}
 @keyframes ypop{from{opacity:0;transform:scale(.94) translateY(-6px)}}
-.mbtn{grid-column:2;grid-row:1;margin-top:-2px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff40;border-radius:12px;background:none;color:#f4f1e2;align-self:center}
+.mbtn{grid-column:3;grid-row:1;margin-top:-2px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff40;border-radius:12px;background:none;color:#f4f1e2;align-self:center}
 .mbtn:active{background:#ffffff1a}
 dialog.mpick{width:min(270px,calc(100% - 24px))}
 .mrow{display:block;width:100%;text-align:left;border:0;border-radius:10px;background:none;color:var(--ink);font:600 17px var(--head);padding:10px 12px;min-height:48px}
@@ -201,11 +243,11 @@ dialog.mpick{width:min(270px,calc(100% - 24px))}
 .msep{height:1px;background:var(--line);margin:4px 8px}
 .minfo{font-size:12px;color:var(--mut);padding:6px 12px 6px;border-top:1px solid var(--line);margin-top:4px}
 .minfo:empty{display:none}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);background:#17200f;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;box-shadow:0 8px 24px #0004}
+.toast{position:fixed;left:50%;bottom:calc(122px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);background:#17200f;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;box-shadow:0 8px 24px #0004}
 .toast[hidden]{display:none}
 body{min-height:100dvh;display:flex;flex-direction:column}
 body>main{flex:1;display:flex;flex-direction:column;width:100%}
-.foot{text-align:center;font-size:12px;color:var(--mut);opacity:.7;margin:28px 0 0;margin-top:auto;padding-top:28px}
+.foot{text-align:center;font-size:12px;line-height:1.45;color:var(--mut);opacity:.7;margin:auto 0 0;padding:16px 0 calc(8px + env(safe-area-inset-bottom))}
 .del{background:none;border:1px solid var(--red);color:var(--red);border-radius:12px;min-height:50px;padding:0 16px;font-weight:600}
 </style>
 <dialog id="dlg">
@@ -766,6 +808,15 @@ $('frm').addEventListener('focusout', e => {
   if (t.id === 'f-pause') { const p = parsePause(t.value); t.value = p; }
   updCalc();
 });
+// Startseite mit zwei Feldern; Wechsel mit kurzem Ladekreis
+function go(v) {
+  if (v === 'start') { selMode = false; selected.clear(); render(); document.body.className = 'view-start'; scrollTo(0, 0); return; }
+  const t = document.querySelector('.tile[data-go="' + v + '"]'); if (t) t.classList.add('on');
+  setTimeout(() => { $('vbusy').hidden = false; }, 150);
+  setTimeout(() => { if (t) t.classList.remove('on'); document.body.className = 'view-' + v; scrollTo(0, 0); $('vbusy').hidden = true; }, 750);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+document.addEventListener('touchstart', () => {}, { passive: true }); // damit iOS die Drück-Animation zeigt
 }
 </script>
 </body>
