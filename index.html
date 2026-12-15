@@ -64,7 +64,7 @@ dialog.ypick::backdrop{background:#0003}
 .months button small{opacity:.7;font-weight:500;margin-left:3px}
 </style>
 <header><div class="wrap">
-  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v63"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
+  <div class="top"><h1 id="h1">Häckselaufträge <button class="ysel" id="ybtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Jahr wählen"><span id="yr">2027</span><span class="car" aria-hidden="true">▾</span></button></h1><span id="sync" title="v64"></span><button class="mbtn" id="mbtn" type="button" aria-label="Menü" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button></div>
   <div class="figs">
     <div class="fig"><b class="num" id="t-ges">0,00</b><span id="t-lbl">Gesamtstd. im Jahr</span></div>
     <div class="fig"><b class="num" id="t-hk">0,00</b><span>Häckselstd.</span></div>
@@ -107,7 +107,7 @@ main{padding:14px 12px}
 .ltools{display:flex;justify-content:flex-end;margin:-6px 2px 4px}
 .ltools[hidden]{display:none}
 .lnk{background:none;border:0;color:var(--gras);font-weight:600;font-size:17px;min-height:44px;padding:0 6px}
-.ent{position:relative}
+.ent{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sel .ent{padding-left:54px}
 .chk{display:none;position:absolute;left:16px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:2px solid var(--mut)}
 .sel .chk{display:block}
@@ -586,7 +586,26 @@ $('ydlg').addEventListener('click', e => {
   else if (e.target === $('ydlg')) $('ydlg').close();
 });
 $('months').onclick = e => { const b = e.target.closest('button'); if (b) { month = b.dataset.m; render(); } };
+// Lange drücken -> Auswahl starten und Eintrag markieren
+let lpTimer = null, lpStart = null, lpFired = false;
+$('list').addEventListener('pointerdown', e => {
+  const b = e.target.closest('.ent'); if (!b) return;
+  lpFired = false; lpStart = [e.clientX, e.clientY];
+  clearTimeout(lpTimer);
+  lpTimer = setTimeout(() => {
+    lpFired = true;
+    if (!selMode) { selMode = true; selected.clear(); }
+    selected.add(b.dataset.id);
+    try { navigator.vibrate && navigator.vibrate(15); } catch {}
+    render();
+  }, 500);
+});
+const lpStop = () => { clearTimeout(lpTimer); lpTimer = null; };
+$('list').addEventListener('pointermove', e => { if (lpStart && Math.hypot(e.clientX - lpStart[0], e.clientY - lpStart[1]) > 10) lpStop(); });
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('list').addEventListener(t, lpStop);
+$('list').addEventListener('contextmenu', e => { if (e.target.closest('.ent')) e.preventDefault(); });
 $('list').onclick = e => {
+  if (lpFired) { lpFired = false; return; } // Klick nach langem Drücken ignorieren
   const b = e.target.closest('.ent'); if (!b) return;
   const id = b.dataset.id;
   if (selMode) { selected.has(id) ? selected.delete(id) : selected.add(id); render(); }
